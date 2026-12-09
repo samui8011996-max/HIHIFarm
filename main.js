@@ -14,6 +14,39 @@ document.querySelectorAll("[data-shop]").forEach(a => {
 
 document.getElementById("year").textContent = new Date().getFullYear();
 
+// 開場動畫：量好藍莓位置，算出「掉到地面」和「往左滾」的距離，圖載好才開始
+const intro = document.querySelector(".intro");
+if (intro) {
+  const fall = intro.querySelector(".intro-fall");
+  const place = () => {
+    const box = intro.getBoundingClientRect();
+    const r = fall.getBoundingClientRect();
+    const st = getComputedStyle(fall).transform; // 量的時候要扣掉動畫中的位移
+    const ty = st && st !== "none" ? new DOMMatrixReadOnly(st).m42 : 0;
+    const d = r.width, top = r.top - ty - box.top, left = r.left - box.left;
+    const mob = innerWidth <= 520;
+    const floor = box.height * (mob ? .8 : .76); // 地面高度：電腦版跟標語同一區，手機在下方
+    const fy = floor - (top + d);
+    // 停下來時要剛好轉整圈，蒂頭才會在上方：電腦版往左滾一圈，手機版地方小，往左滾一點再晃回原位
+    const C = Math.PI * d;
+    const rx = mob ? 0 : -C * .8, rot = mob ? 0 : -360;
+    const ox = -C * (mob ? .12 : .05); // 滾過頭再晃回來的量
+    intro.style.setProperty("--fy", fy + "px");
+    intro.style.setProperty("--bh", d * .22 + "px");
+    intro.style.setProperty("--rx", rx + "px");
+    intro.style.setProperty("--rot", rot + "deg");
+    intro.style.setProperty("--ox", ox + "px");
+    intro.style.setProperty("--od", ox / C * 360 + "deg");
+    intro.style.setProperty("--sx", left + "px");
+    intro.style.setProperty("--sy", floor + "px");
+    intro.style.setProperty("--sw", d + "px");
+  };
+  const imgs = [...intro.querySelectorAll("img")];
+  Promise.all(imgs.map(i => i.complete ? 0 : new Promise(ok => { i.onload = i.onerror = ok; })))
+    .then(() => { place(); intro.classList.add("go"); });
+  addEventListener("resize", place);
+}
+
 // 手機選單
 const toggle = document.querySelector(".nav-toggle");
 const nav = document.getElementById("nav");
@@ -28,7 +61,7 @@ nav.addEventListener("click", e => {
 // =====================================================================
 // 藍莓小學堂：問答遊戲（玩法參考泥研「猜猜我是誰」）
 // 題目、選項照藍莓展架原稿；解說照藍莓答案卡原稿。
-// 答完才揭曉藍莓知識：插畫 img/card/*.webp（展架 .ai 只留插畫、透明底），字由 cards.js 用網頁文字排。
+// 答完才揭曉藍莓知識：插畫 img/card/*-top.webp（右上小圖）＋ *.webp（字下方主插圖），展架 .ai 只留插畫、透明底；字由 cards.js 用網頁文字排。
 // 新增題目就在 BQ 加一筆；ans 是正確選項的位置（從 0 算）。
 // =====================================================================
 const BQ = [
@@ -72,12 +105,15 @@ const BQ = [
   const kcard = id => {
     const k = KCARDS[id]; if (!k) return "";
     const b = k.b || [];
-    return `<div class="kcard"><img src="img/card/${id}.webp" alt="" loading="lazy">
-      <h4 class="kc-title" style="left:${k.x}%">${k.title}</h4><div class="kc-text" style="left:${k.x}%;top:${k.y}%">${k.lines.map((l, i) =>
-        `<span class="${i === 0 ? "kc-sub" : ""}${b.includes(i) ? " kc-b" : ""}">${l}</span>`).join("")}</div>${
-      k.tag ? `<span class="kc-tag" style="left:${k.tag.x}%;top:${k.tag.y}%">${k.tag.t}</span>` : ""}</div>`;
+    const gap = (k.y * 2650 / 2125 - 1.2 - 6.2 - 7.08).toFixed(2);   // 標題下緣到內文的距離（cqw），照原稿位置
+    return `<div class="kcard${k.flush ? " flush" : ""}"><img class="kc-top" src="img/card/${id}-top.webp" alt="">
+      <h4 class="kc-title" style="margin-left:${k.x}%">${k.title}</h4>
+      <div class="kc-text" style="margin-left:${k.x}%;margin-top:${gap}cqw">${k.lines.map((l, i) =>
+        `<span class="${i === 0 ? "kc-sub" : ""}${b.includes(i) ? " kc-b" : ""}">${l}</span>`).join("")}</div>
+      <div class="kc-bot"><img src="img/card/${id}.webp" alt=""${k.big ? ` style="width:${k.big * 100}%"` : ""}>${
+      k.tag ? `<span class="kc-tag" style="left:${k.tag.x}%;top:${k.tag.y}%">${k.tag.t}</span>` : ""}</div></div>`;
   };
-  BQ.forEach(q => { new Image().src = `img/card/${q.id}.webp`; });
+  BQ.forEach(q => { new Image().src = `img/card/${q.id}-top.webp`; new Image().src = `img/card/${q.id}.webp`; });
 
   function start() {
     order = shuffle(BQ); idx = 0; score = 0;
@@ -250,7 +286,7 @@ const BQ = [
     say($(".bq-endmsg"), `你答對了 <b>${score} / ${t}</b> 題。${msg}<br>想看看藍莓在樹上的樣子，就來農場找我玩吧！`);
     setBaby($(".bq-end-baby"), pose, pose === "wave" ? "hop" : "");
     $(".bq-grid").innerHTML = BQ.map(q =>
-      `<button type="button" data-id="${q.id}" aria-label="放大看：${KCARDS[q.id].title}"><img src="img/card/${q.id}.webp" alt="" loading="lazy"><b>${KCARDS[q.id].title}</b></button>`).join("");
+      `<button type="button" data-id="${q.id}" >${KCARDS[q.id].title}</button>`).join("");
     $(".bq-game").hidden = true; dots.hidden = true; $(".bq-end").hidden = false; no.textContent = DONE_TITLE;
     box.classList.add("done");
   }
