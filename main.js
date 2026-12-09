@@ -134,7 +134,7 @@ const BQ = [
   }
 
   // ---------- 連連看 ----------
-  // 先點小蟲再點名字（反過來也可以）就連成一條線；連錯可以再點一次改掉，四條都連好自動對答案。
+  // 兩種玩法：①從小蟲拖曳拉線到名字（反過來也可以）②先點小蟲再點名字。連錯可以重新拉／點一次改掉，四條都連好自動對答案。
   function matchRound(q) {
     const names = shuffle(q.pairs.map(p => p[1]));
     opts.innerHTML = `<div class="bq-match">
@@ -165,17 +165,54 @@ const BQ = [
       if (link.size === q.pairs.length) check();
     };
 
+    let drag = null, skipClick = null;   // 拖曳中的狀態；拖完放開那一下不要再當成「點」
     bugs.forEach((b, i) => b.onclick = () => {
       if (locked) return;
+      if (skipClick) { skipClick = null; return; }
       if (pick && pick.classList.contains("bq-name")) return connect(i, pick.dataset.n);
       if (link.has(i)) { link.delete(i); draw(); }
       select(pick === b ? null : b);
     });
     tags.forEach(t => t.onclick = () => {
       if (locked) return;
+      if (skipClick) { skipClick = null; return; }
       if (pick && pick.classList.contains("bq-bug")) return connect(+pick.dataset.i, t.dataset.n);
       for (const [k, v] of link) if (v === t.dataset.n) { link.delete(k); draw(); }
       select(pick === t ? null : t);
+    });
+
+    // ---- 拖曳拉線 ----
+    const anchorOf = btn => {
+      const r = board.getBoundingClientRect(), a = btn.getBoundingClientRect();
+      return [(btn.classList.contains("bq-bug") ? a.right : a.left) - r.left, a.top + a.height / 2 - r.top];
+    };
+    [...bugs, ...tags].forEach(btn => {
+      btn.addEventListener("pointerdown", e => {
+        if (locked || e.button > 0) return;
+        skipClick = null;
+        drag = { btn, x: e.clientX, y: e.clientY, moved: false };
+        btn.setPointerCapture(e.pointerId);
+      });
+      btn.addEventListener("pointermove", e => {
+        if (!drag || drag.btn !== btn) return;
+        if (!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 8) return;
+        drag.moved = true; select(btn); draw();
+        const r = board.getBoundingClientRect(), [x1, y1] = anchorOf(btn);
+        svg.insertAdjacentHTML("beforeend", `<line class="tmp" x1="${x1}" y1="${y1}" x2="${e.clientX - r.left}" y2="${e.clientY - r.top}"/>`);
+      });
+      btn.addEventListener("pointerup", e => {
+        if (!drag || drag.btn !== btn) return;
+        const moved = drag.moved; drag = null;
+        if (!moved) return;                       // 沒移動 = 一般的點，交給 onclick
+        skipClick = btn; setTimeout(() => { if (skipClick === btn) skipClick = null; }, 0);
+        const hit = document.elementFromPoint(e.clientX, e.clientY);
+        const to = hit && hit.closest(".bq-bug, .bq-name");
+        const fromBug = btn.classList.contains("bq-bug");
+        if (to && board.contains(to) && to.classList.contains("bq-bug") !== fromBug) {
+          fromBug ? connect(+btn.dataset.i, to.dataset.n) : connect(+to.dataset.i, btn.dataset.n);
+        } else { select(null); draw(); }
+      });
+      btn.addEventListener("pointercancel", () => { drag = null; select(null); draw(); });
     });
 
     function check() {
