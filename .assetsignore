@@ -1,0 +1,5 @@
+wrangler.jsonc
+.gitignore
+.assetsignore
+_unused
+.git

@@ -1,0 +1,6 @@
+// Cloudflare Workers 靜態網站設定：整個資料夾就是網站，不需要建置
+{
+  "name": "hihifarm",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./" }
+}

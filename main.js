@@ -1,0 +1,224 @@
+// =====================================================================
+// HIHI 農場 前台
+// 購物、結帳、金流都在 Shopstore。之後商店綁好網域（例如 shop.hihifarmhoulong.com），
+// 只要改下面這一行，全站的「選購／預約」連結就會一起換。
+// =====================================================================
+const SHOP_URL = "https://b10036089.shopstore.tw";
+
+// 有 data-shop 的連結 → 接到商店對應頁面，另開分頁
+document.querySelectorAll("[data-shop]").forEach(a => {
+  a.href = SHOP_URL + a.dataset.shop;
+  a.target = "_blank";
+  a.rel = "noopener";
+});
+
+document.getElementById("year").textContent = new Date().getFullYear();
+
+// 手機選單
+const toggle = document.querySelector(".nav-toggle");
+const nav = document.getElementById("nav");
+toggle.addEventListener("click", () => {
+  const open = nav.classList.toggle("open");
+  toggle.setAttribute("aria-expanded", open);
+});
+nav.addEventListener("click", e => {
+  if (e.target.tagName === "A") { nav.classList.remove("open"); toggle.setAttribute("aria-expanded", false); }
+});
+
+// =====================================================================
+// 藍莓小學堂：問答遊戲（玩法參考泥研「猜猜我是誰」）
+// 題目、選項照藍莓展架原稿；解說照藍莓答案卡原稿。
+// 答完才揭曉知識小卡：插畫 img/card/*-art.webp（從展架 .ai 拿掉題目圓圈和所有字後輸出），字由 cards.js 用網頁文字排回去。
+// 新增題目就在 BQ 加一筆；ans 是正確選項的位置（從 0 算）。
+// =====================================================================
+const BQ = [
+  { id: "acid", q: "藍莓喜歡的土壤是？", o: ["酸性", "中性"], ans: 0,
+    art: ["shovel", "soil"], d: "藍莓最喜歡住在酸酸的土裡，這樣才能長出亮晶晶的果實喔！" },
+  { id: "roots", q: "藍莓喜歡的環境是？", o: ["通風", "乾燥", "潮濕"], ans: 0,
+    art: ["bush-roots"], d: "藍莓的根很淺，最喜歡在溫暖通風的環境成長喔！" },
+  { id: "bee", q: "蜜蜂來藍莓園最重要的工作是什麼？", o: ["吃葉子", "授粉", "幫忙澆水"], ans: 1,
+    art: ["bee", "flower"], d: "蜜蜂是厲害的小幫手，會幫藍莓傳送花粉，讓果實更飽滿喔！" },
+  { id: "pick", q: "哪一顆比較適合採？", o: ["顏色還偏紅偏綠", "顏色均勻成熟的藍色果"], ans: 1,
+    art: ["berry-red", "berry-green", "berry"], d: "成熟的藍莓是漂亮的深藍色，這時候採下來吃才是最甜、最好吃的喔！" },
+  { id: "prune", q: "冬天幫藍莓修剪，目的是？", o: ["讓植株更通風", "減少病害", "讓果實更整齊", "以上都是"], ans: 3,
+    art: ["shears", "leaf"], d: "修剪就像剪頭髮，能讓藍莓更通風、不生病，長出漂亮的果實！" },
+  // 連連看：把小蟲蟲和名字連起來（圖照藍莓答案卡的順序：蚜蟲、薊馬、介殼蟲、螞蟻）
+  { id: "bugs", type: "match", q: "連連看！把藍莓園的小蟲蟲和牠們的名字連起來吧～",
+    pairs: [["bug-aphid", "蚜蟲"], ["bug-thrips", "薊馬"], ["bug-scale", "介殼蟲"], ["bug-ant", "螞蟻"]],
+    art: ["leaf"], d: "這些小害蟲都會吸乾植物的營養，是藍莓生長過程中的壞鄰居喔！" },
+  { id: "taiwan", q: "你覺得藍莓最不喜歡哪一種環境？", o: ["悶熱", "積水", "不夠酸", "全部"], ans: 3,
+    art: ["sun", "cloud"], d: "藍莓最怕熱、怕水多，還喜歡住在酸酸的土裡，所以這些他都不喜歡喔！" },
+  { id: "trivia", q: "藍莓最怕的是什麼？", o: ["太熱", "太濕", "土不對", "以上皆是"], ans: 3,
+    art: ["shiny", "shiny2"], d: "藍莓像挑剔的小公主要細心照顧，怕熱、怕濕又愛選土，所以全部都怕喔！" },
+  { id: "sick", q: "環境太潮濕，藍莓生病了，應該怎麼幫它？", o: ["蓋毛毯", "聽音樂", "修剪、保持通風乾爽"], ans: 2,
+    art: ["sick-leaf", "sick-berry"], d: "台灣氣候濕熱，藍莓容易生病。通風、修剪、環境乾爽、及早觀察，就是照顧它的好方法喔！" },
+];
+
+(function () {
+  const box = document.getElementById("bq");
+  const $ = s => box.querySelector(s);
+  const dots = $(".bq-dots"), card = $(".bq-card"), no = $(".bq-no"), art = $(".bq-art"), info = $(".bq-info"),
+        bub = $(".bq-game .bq-bubble"), baby = $(".bq-game .bq-baby"), opts = $(".bq-opts"), next = $(".bq-next");
+  const DONE_TITLE = "藍莓小學堂・成績單";
+  const BABY = { wave: "img/baby/wave.svg", sad: "img/baby/sad.svg", cry: "img/baby/cry.svg" };
+  let order, idx, score, locked;
+
+  const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const say = (el, html) => { el.innerHTML = `<span class="bq-pop">${html}</span>`; };
+  const setBaby = (el, k, hop) => { el.src = BABY[k]; el.classList.remove("hop", "shake"); void el.offsetWidth; if (hop) el.classList.add(hop); };
+  const ABC = "ABCD";
+
+  // 知識小卡：插畫是圖、字是網頁文字（cards.js 的 KCARDS），放大不會糊
+  const kcard = id => `<div class="kcard"><img src="img/card/${id}-art.webp" alt="" loading="lazy">${
+    (KCARDS[id] || []).map(l => `<span class="${l.h ? "kt-h" : ""}${l.b ? " kt-b" : ""}" style="left:${l.x}%;top:${l.y}%;font-size:${l.s}cqw;color:${l.c}">${l.t}</span>`).join("")}</div>`;
+  BQ.forEach(q => { new Image().src = `img/card/${q.id}-art.webp`; });
+
+  function start() {
+    order = shuffle(BQ); idx = 0; score = 0;
+    dots.innerHTML = order.map(() => "<i></i>").join("");
+    box.classList.remove("done");
+    $(".bq-end").hidden = true; $(".bq-game").hidden = false; dots.hidden = false;
+    round();
+  }
+
+  function round() {
+    const q = order[idx]; locked = false;
+    card.classList.remove("show");
+    info.innerHTML = "";
+    art.innerHTML = q.art.map(a => `<img src="img/ill/${a}.webp" alt="">`).join("");
+    art.dataset.n = q.art.length;
+    no.textContent = `第 ${idx + 1} / ${order.length} 題`;
+    [...dots.children].forEach((d, i) => d.classList.toggle("on", i === idx));
+    setBaby(baby, "wave");
+    say(bub, (idx === 0 ? "嗨！我是藍莓寶寶，來考考你認不認識我～<br>" : "") + `<b>${q.q}</b>`);
+    opts.innerHTML = "";
+    next.hidden = true;
+    if (q.type === "match") return matchRound(q);
+    q.o.forEach((t, i) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.innerHTML = `<em>${ABC[i]}</em>${t}`;
+      b.onclick = () => answer(b, i);
+      opts.appendChild(b);
+    });
+    next.hidden = true;
+  }
+
+  function answer(btn, i) {
+    if (locked) return; locked = true;
+    const q = order[idx], right = i === q.ans;
+    [...opts.children].forEach((b, j) => {
+      b.disabled = true;
+      if (j === q.ans) b.classList.add("ok"); else if (b !== btn) b.classList.add("dim");
+    });
+    if (!right) btn.classList.add("ng");
+    reveal(right, right ? "" : `答案是 <b>${ABC[q.ans]}. ${q.o[q.ans]}</b>。<br>`);
+  }
+
+  // 答完（選擇題、連連看共用）：計分、換表情、說解答、翻出知識小卡
+  function reveal(right, extra) {
+    const q = order[idx];
+    if (right) score++;
+    dots.children[idx].classList.add(right ? "ok" : "ng");
+    setBaby(baby, right ? "wave" : "sad", right ? "hop" : "shake");
+    say(bub, (right ? "<b>答對了！</b>" : "<b>差一點點！</b>") + extra + q.d);
+    info.innerHTML = kcard(q.id);
+    card.classList.add("show");
+    next.hidden = false;
+    next.textContent = idx === order.length - 1 ? "看結果 →" : "下一題 →";
+  }
+
+  // ---------- 連連看 ----------
+  // 先點小蟲再點名字（反過來也可以）就連成一條線；連錯可以再點一次改掉，四條都連好自動對答案。
+  function matchRound(q) {
+    const names = shuffle(q.pairs.map(p => p[1]));
+    opts.innerHTML = `<div class="bq-match">
+      <svg class="bq-lines" aria-hidden="true"></svg>
+      <div class="bq-mcol">${q.pairs.map((p, i) => `<button type="button" class="bq-bug" data-i="${i}" aria-label="第 ${i + 1} 隻小蟲"><img src="img/ill/${p[0]}.webp" alt=""></button>`).join("")}</div>
+      <div class="bq-mcol">${names.map(n => `<button type="button" class="bq-name" data-n="${n}">${n}</button>`).join("")}</div>
+    </div>`;
+    const board = opts.querySelector(".bq-match"), svg = board.querySelector("svg");
+    const bugs = [...board.querySelectorAll(".bq-bug")], tags = [...board.querySelectorAll(".bq-name")];
+    const link = new Map();   // 小蟲 index → 名字
+    let pick = null;          // 目前選起來、還沒配對的那一個（按鈕）
+
+    const draw = (done) => {
+      const r = board.getBoundingClientRect();
+      svg.setAttribute("viewBox", `0 0 ${r.width} ${r.height}`);
+      svg.innerHTML = [...link].map(([i, n]) => {
+        const a = bugs[i].getBoundingClientRect(), b = tags.find(t => t.dataset.n === n).getBoundingClientRect();
+        const cls = done ? (q.pairs[i][1] === n ? "ok" : "ng") : "";
+        return `<line class="${cls}" x1="${a.right - r.left}" y1="${a.top + a.height / 2 - r.top}" x2="${b.left - r.left}" y2="${b.top + b.height / 2 - r.top}"/>`;
+      }).join("");
+      bugs.forEach((b, i) => b.classList.toggle("linked", link.has(i)));
+      tags.forEach(t => t.classList.toggle("linked", [...link.values()].includes(t.dataset.n)));
+    };
+    const select = btn => { if (pick) pick.classList.remove("sel"); pick = btn; if (btn) btn.classList.add("sel"); };
+    const connect = (i, n) => {
+      for (const [k, v] of link) if (v === n) link.delete(k);   // 這個名字原本連別隻，先拆掉
+      link.set(i, n); select(null); draw();
+      if (link.size === q.pairs.length) check();
+    };
+
+    bugs.forEach((b, i) => b.onclick = () => {
+      if (locked) return;
+      if (pick && pick.classList.contains("bq-name")) return connect(i, pick.dataset.n);
+      if (link.has(i)) { link.delete(i); draw(); }
+      select(pick === b ? null : b);
+    });
+    tags.forEach(t => t.onclick = () => {
+      if (locked) return;
+      if (pick && pick.classList.contains("bq-bug")) return connect(+pick.dataset.i, t.dataset.n);
+      for (const [k, v] of link) if (v === t.dataset.n) { link.delete(k); draw(); }
+      select(pick === t ? null : t);
+    });
+
+    function check() {
+      locked = true;
+      const wrong = [...link].filter(([i, n]) => q.pairs[i][1] !== n).length;
+      // 連錯的改成正確答案再畫一次，錯的那條留紅色虛線
+      draw(true);
+      if (wrong) {
+        setTimeout(() => {
+          q.pairs.forEach((p, i) => link.set(i, p[1]));
+          draw(true);
+          board.classList.add("fixed");
+        }, 1100);
+      }
+      bugs.forEach((b, i) => b.disabled = true); tags.forEach(t => t.disabled = true);
+      reveal(!wrong, wrong ? `連錯了 ${wrong} 條，正確答案是：蚜蟲、薊馬、介殼蟲、螞蟻。<br>` : "四隻都認出來了！");
+    }
+    const onResize = () => { if (document.body.contains(board)) draw(locked); else window.removeEventListener("resize", onResize); };
+    window.addEventListener("resize", onResize);
+  }
+
+  next.onclick = () => {
+    idx++;
+    if (idx < order.length) round(); else end();
+    box.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+  $(".bq-again").onclick = () => { start(); box.scrollIntoView({ behavior: "smooth", block: "start" }); };
+
+  function end() {
+    const t = order.length;
+    let msg, pose = "wave";
+    if (score === t) msg = "全部答對！你就是<b>藍莓小博士</b>！";
+    else if (score >= t - 2) msg = "好厲害，差一點就全對了！";
+    else { msg = "沒關係，現在你更認識我了！"; pose = "sad"; }
+    say($(".bq-endmsg"), `你答對了 <b>${score} / ${t}</b> 題。${msg}<br>想看看藍莓在樹上的樣子，就來農場找我玩吧！`);
+    setBaby($(".bq-end-baby"), pose, pose === "wave" ? "hop" : "");
+    $(".bq-grid").innerHTML = BQ.map(q =>
+      `<button type="button" data-id="${q.id}" aria-label="放大知識小卡">${kcard(q.id)}</button>`).join("");
+    $(".bq-game").hidden = true; dots.hidden = true; $(".bq-end").hidden = false; no.textContent = DONE_TITLE;
+    box.classList.add("done");
+  }
+
+  // 知識小卡放大
+  const zoom = document.querySelector(".bq-zoom");
+  card.addEventListener("click", () => { if (card.classList.contains("show")) openZoom(order[idx].id); });
+  $(".bq-grid").addEventListener("click", e => { const b = e.target.closest("button"); if (b) openZoom(b.dataset.id); });
+  function openZoom(id) { zoom.querySelector(".bq-zoom-card").innerHTML = kcard(id); zoom.hidden = false; }
+  zoom.addEventListener("click", () => { zoom.hidden = true; });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") zoom.hidden = true; });
+
+  start();
+})();
