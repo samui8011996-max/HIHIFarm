@@ -28,7 +28,7 @@ nav.addEventListener("click", e => {
 // =====================================================================
 // 藍莓小學堂：問答遊戲（玩法參考泥研「猜猜我是誰」）
 // 題目、選項照藍莓展架原稿；解說照藍莓答案卡原稿。
-// 答完才揭曉知識小卡：插畫 img/card/*-art.webp（從展架 .ai 拿掉題目圓圈和所有字後輸出），字由 cards.js 用網頁文字排回去。
+// 答完才揭曉藍莓知識：插畫 img/card/*.webp（展架 .ai 只留插畫、透明底），字由 cards.js 用網頁文字排。
 // 新增題目就在 BQ 加一筆；ans 是正確選項的位置（從 0 算）。
 // =====================================================================
 const BQ = [
@@ -68,10 +68,16 @@ const BQ = [
   const setBaby = (el, k, hop) => { el.src = BABY[k]; el.classList.remove("hop", "shake"); void el.offsetWidth; if (hop) el.classList.add(hop); };
   const ABC = "ABCD";
 
-  // 知識小卡：插畫是圖、字是網頁文字（cards.js 的 KCARDS），放大不會糊
-  const kcard = id => `<div class="kcard"><img src="img/card/${id}-art.webp" alt="" loading="lazy">${
-    (KCARDS[id] || []).map(l => `<span class="${l.h ? "kt-h" : ""}${l.b ? " kt-b" : ""}" style="left:${l.x}%;top:${l.y}%;font-size:${l.s}cqw;color:${l.c}">${l.t}</span>`).join("")}</div>`;
-  BQ.forEach(q => { new Image().src = `img/card/${q.id}-art.webp`; });
+  // 藍莓知識：插畫直接貼在大框裡，字用網頁文字排（cards.js 的 KCARDS），不歪、不放大糊掉
+  const kcard = id => {
+    const k = KCARDS[id]; if (!k) return "";
+    const b = k.b || [];
+    return `<div class="kcard"><img src="img/card/${id}.webp" alt="" loading="lazy">
+      <h4 class="kc-title" style="left:${k.x}%">${k.title}</h4><div class="kc-text" style="left:${k.x}%;top:${k.y}%">${k.lines.map((l, i) =>
+        `<span class="${i === 0 ? "kc-sub" : ""}${b.includes(i) ? " kc-b" : ""}">${l}</span>`).join("")}</div>${
+      k.tag ? `<span class="kc-tag" style="left:${k.tag.x}%;top:${k.tag.y}%">${k.tag.t}</span>` : ""}</div>`;
+  };
+  BQ.forEach(q => { new Image().src = `img/card/${q.id}.webp`; });
 
   function start() {
     order = shuffle(BQ); idx = 0; score = 0;
@@ -207,12 +213,12 @@ const BQ = [
     say($(".bq-endmsg"), `你答對了 <b>${score} / ${t}</b> 題。${msg}<br>想看看藍莓在樹上的樣子，就來農場找我玩吧！`);
     setBaby($(".bq-end-baby"), pose, pose === "wave" ? "hop" : "");
     $(".bq-grid").innerHTML = BQ.map(q =>
-      `<button type="button" data-id="${q.id}" aria-label="放大知識小卡">${kcard(q.id)}</button>`).join("");
+      `<button type="button" data-id="${q.id}" aria-label="放大看：${KCARDS[q.id].title}"><img src="img/card/${q.id}.webp" alt="" loading="lazy"><b>${KCARDS[q.id].title}</b></button>`).join("");
     $(".bq-game").hidden = true; dots.hidden = true; $(".bq-end").hidden = false; no.textContent = DONE_TITLE;
     box.classList.add("done");
   }
 
-  // 知識小卡放大
+  // 藍莓知識放大
   const zoom = document.querySelector(".bq-zoom");
   card.addEventListener("click", () => { if (card.classList.contains("show")) openZoom(order[idx].id); });
   $(".bq-grid").addEventListener("click", e => { const b = e.target.closest("button"); if (b) openZoom(b.dataset.id); });
