@@ -25,7 +25,7 @@ if (intro) {
     const ty = st && st !== "none" ? new DOMMatrixReadOnly(st).m42 : 0;
     const d = r.width, top = r.top - ty - box.top, left = r.left - box.left;
     const mob = innerWidth <= 520;
-    const floor = box.height * (mob ? .8 : .76); // 地面高度：電腦版跟標語同一區，手機在下方
+    const floor = box.height * (mob ? .9 : .76); // 地面高度：電腦版跟標語同一區，手機在下方
     const fy = floor - (top + d);
     // 停下來時要剛好轉整圈，蒂頭才會在上方：電腦版往左滾一圈，手機版地方小，往左滾一點再晃回原位
     const C = Math.PI * d;
@@ -45,6 +45,17 @@ if (intro) {
   Promise.all(imgs.map(i => i.complete ? 0 : new Promise(ok => { i.onload = i.onerror = ok; })))
     .then(() => { place(); intro.classList.add("go"); });
   addEventListener("resize", place);
+}
+
+// 主視覺圓框照片輪播（4 秒換一張，淡入淡出）
+const heroImgs = document.querySelectorAll(".hero-photo img");
+if (heroImgs.length > 1) {
+  let cur = 0;
+  setInterval(() => {
+    heroImgs[cur].classList.remove("on");
+    cur = (cur + 1) % heroImgs.length;
+    heroImgs[cur].classList.add("on");
+  }, 4000);
 }
 
 // 手機選單
