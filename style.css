@@ -226,6 +226,9 @@ h1, h2, h3, h4 { color: var(--ink); line-height: 1.35; margin: 0 0 .5em; }
 .lf-dots span { cursor: pointer; }
 .lf-hint { position: absolute; right: 2.5%; bottom: 4%; padding: .45em 1.1em; border-radius: 999px; background: rgba(255, 253, 246, .75); color: var(--deep); font-size: clamp(11px, 1.4cqw, 16px); letter-spacing: .06em; opacity: 0; pointer-events: none; transition: opacity .4s; }
 .life2.play:not(.done) .lf-hint { opacity: .85; }
+.lf-hint2 { position: absolute; right: calc(2.5% + 9.5em); bottom: 4%; padding: .45em 1em; border-radius: 999px; background: rgba(255, 253, 246, .75); color: var(--deep); font-size: clamp(12px, 1.5cqw, 17px); letter-spacing: .06em; opacity: 0; pointer-events: none; transition: opacity .6s .3s; }
+.life2.done .lf-hint2 { opacity: .9; }
+.life2.done .lf-bb { cursor: pointer; }
 /* 起始狀態：全部藏起來 */
 .life2 .lf-bare, .life2 .lf-sprout, .life2 .lf-bush, .life2 .lf-pop, .life2 .lf-bee, .life2 .lf-br, .life2 .lf-bb { opacity: 0; }
 /* 時間軸（秒）：萌芽 0.4｜開花 6.2｜幼果 12.9｜轉色 18.3｜成熟 24.6（每階段約 6 秒） */
@@ -269,7 +272,8 @@ h1, h2, h3, h4 { color: var(--ink); line-height: 1.35; margin: 0 0 .5em; }
 @container (max-width: 640px) {
   .life2 .life-title { top: 6.3cqw; }
   .life2 .life-logo { top: 59.7cqw; }
-  .life2 .lf-replay, .life2 .lf-hint { top: 58cqw; bottom: auto; }
+  .life2 .lf-replay, .life2 .lf-hint, .life2 .lf-hint2 { top: 58cqw; bottom: auto; }
+  .lf-hint2 { right: calc(2.5% + 8em); }
   .lf-stage { top: 20cqw; }
   .lf-steps p { position: absolute; top: calc(46.7cqw + 14px); left: calc(18px - 6cqw); width: calc(100cqw - 36px); margin: 0; font-size: 14px; line-height: 1.7; }
   .lf-steps b { font-size: 18px; border-bottom-width: 2px; }

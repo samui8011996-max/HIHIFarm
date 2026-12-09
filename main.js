@@ -64,7 +64,9 @@ if (life2) {
   const STAGES = [0, 6.24, 12.87, 18.33, 24.57], END = 28; // 秒，跟 style.css 時間軸對齊
   let timer, start = 0;
   const finishIn = (sec) => { clearTimeout(timer); timer = setTimeout(() => life2.classList.add("done"), sec * 1000); };
+  const picked = [];
   const play = () => {
+    picked.splice(0).forEach(([g, an, sib]) => { an.cancel(); g.style.pointerEvents = ""; sib.forEach((x) => (x.style.visibility = "")); });
     life2.classList.remove("play", "done"); void life2.offsetWidth;
     life2.classList.add("play"); start = performance.now(); finishIn(END);
   };
@@ -78,6 +80,31 @@ if (life2) {
   life2.querySelector(".lf-replay").addEventListener("click", (e) => { e.stopPropagation(); play(); });
   life2.querySelectorAll(".lf-dots span").forEach((d, i) => d.addEventListener("click", (e) => {
     e.stopPropagation(); if (life2.classList.contains("play")) seek(STAGES[i] + .01);
+  }));
+  // 停在最後畫面時，點藍莓會掉下來（收成）
+  const svg = life2.querySelector(".lf-svg");
+  life2.querySelectorAll(".lf-bb").forEach((g) => g.addEventListener("click", (e) => {
+    if (!life2.classList.contains("done")) return;
+    e.stopPropagation();
+    const r = g.getBoundingClientRect(), sr = svg.getBoundingClientRect();
+    const ppu = (sr.width / 2551.18) * 1.45 * 0.97504; // 螢幕 px / 這組座標單位
+    const ground = sr.top + sr.height * (1452 / 1700.79);
+    const dy = (ground - r.bottom) / ppu, dx = (Math.random() < .5 ? -1 : 1) * (40 + Math.random() * 50);
+    const sib = [g.previousElementSibling, g.previousElementSibling?.previousElementSibling].filter(Boolean);
+    sib.forEach((x) => (x.style.visibility = "hidden"));
+    g.style.pointerEvents = "none";
+    const an = g.animate([
+      { transform: "none", opacity: 1, offset: 0, easing: "ease-out" },
+      { transform: "translate(0px, -22px) rotate(-6deg)", opacity: 1, offset: .1, easing: "cubic-bezier(.5, 0, 1, 1)" },
+      { transform: `translate(${dx * .3}px, ${dy}px) rotate(${dx * 1}deg)`, opacity: 1, offset: .4, easing: "ease-out" },
+      { transform: `translate(${dx * .6}px, ${dy - 70}px) rotate(${dx * 2}deg)`, opacity: 1, offset: .5, easing: "ease-in" },
+      { transform: `translate(${dx * .82}px, ${dy}px) rotate(${dx * 2.8}deg)`, opacity: 1, offset: .6, easing: "ease-out" },
+      { transform: `translate(${dx * .92}px, ${dy - 20}px) rotate(${dx * 3.2}deg)`, opacity: 1, offset: .65, easing: "ease-in" },
+      { transform: `translate(${dx}px, ${dy}px) rotate(${dx * 3.6}deg)`, opacity: 1, offset: .7 },
+      { transform: `translate(${dx}px, ${dy}px) rotate(${dx * 3.6}deg)`, opacity: 1, offset: .9 },
+      { transform: `translate(${dx}px, ${dy}px) rotate(${dx * 3.6}deg)`, opacity: 0, offset: 1 },
+    ], { duration: 2800, fill: "forwards" });
+    picked.push([g, an, sib]);
   }));
   life2.addEventListener("click", () => {
     if (!life2.classList.contains("play") || life2.classList.contains("done")) return;
