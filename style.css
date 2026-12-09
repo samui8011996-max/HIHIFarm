@@ -76,8 +76,8 @@ h1, h2, h3, h4 { color: var(--ink); line-height: 1.35; margin: 0 0 .5em; }
 .intro-hi { position: absolute; left: 62%; bottom: 68%; width: 78%; overflow: visible; transform: translateX(var(--rx, 0)); pointer-events: none; }
 .intro-hi path { fill: none; stroke: var(--ink); stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; }
 .intro-hi g { opacity: 0; transform-box: fill-box; transform-origin: 0 100%; }
-.intro.go .intro-hi .hi1 { animation: intro-boing .6s cubic-bezier(.3, 1.6, .5, 1) 5.65s both; }
-.intro.go .intro-hi .hi2 { animation: intro-boing .6s cubic-bezier(.3, 1.6, .5, 1) 5.95s both; }
+.intro.go .intro-hi .hi1 { animation: intro-boing .6s cubic-bezier(.3, 1.6, .5, 1) 6.45s both; }
+.intro.go .intro-hi .hi2 { animation: intro-boing .6s cubic-bezier(.3, 1.6, .5, 1) 6.75s both; }
 @keyframes intro-boing { 0% { opacity: 0; transform: scale(.2) rotate(-14deg); } 40% { opacity: 1; } 100% { opacity: 1; transform: none; } }
 .intro-shadow { position: absolute; left: var(--sx, 0); top: var(--sy, 0); width: var(--sw, 0); height: calc(var(--sw, 0px) * .16); margin-top: calc(var(--sw, 0px) * -.08); border-radius: 50%; background: radial-gradient(closest-side, rgba(64, 56, 95, .32), transparent); opacity: 0; z-index: 1; }
 .intro-copy { position: absolute; left: 42%; top: 50%; transform: translateY(-50%); z-index: 3; color: var(--deep); }
@@ -89,26 +89,37 @@ h1, h2, h3, h4 { color: var(--ink); line-height: 1.35; margin: 0 0 .5em; }
 .intro-down { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 3; color: var(--baby); font-size: 34px; line-height: 1; text-decoration: none; opacity: 0; }
 .intro-copy > * { opacity: 0; }
 .intro-logo { display: block; width: clamp(90px, 8vw, 130px); height: auto; margin: 0 auto 18px; }
-.intro.go .intro-logo { animation: intro-pop .7s cubic-bezier(.3, 1.5, .5, 1) 5s both; }
+.intro.go .intro-logo { animation: intro-pop .7s cubic-bezier(.3, 1.5, .5, 1) 5.8s both; }
 @keyframes intro-pop { from { opacity: 0; transform: scale(.6) rotate(-12deg); } to { opacity: 1; transform: none; } }
 .intro-nav { position: absolute; right: 16%; top: 50%; transform: translateY(-50%); z-index: 3; display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
 .intro-nav a { color: var(--ink); text-decoration: none; font-size: clamp(15px, 1.25vw, 18px); font-weight: 500; letter-spacing: .08em; padding-bottom: 3px; border-bottom: 1.5px solid currentColor; opacity: 0; transition: color .2s; }
 .intro-nav a:hover { color: var(--purple); }
 .intro.go .intro-nav a { animation: intro-up .6s ease-out both; }
-.intro.go .intro-nav a:nth-child(1) { animation-delay: 6.05s; }
-.intro.go .intro-nav a:nth-child(2) { animation-delay: 6.15s; }
-.intro.go .intro-nav a:nth-child(3) { animation-delay: 6.25s; }
-.intro.go .intro-nav a:nth-child(4) { animation-delay: 6.35s; }
-.intro.go .intro-nav a:nth-child(5) { animation-delay: 6.45s; }
-.intro.go .intro-nav a:nth-child(6) { animation-delay: 6.55s; }
-.intro.go .intro-photo { animation: intro-fade 1.4s ease-in-out 1.4s both; }
-.intro.go .intro-fall { animation: intro-fall 1.15s 2.8s both; }
-.intro.go .intro-roll { animation: intro-roll 1.6s cubic-bezier(.25, .7, .35, 1) 3.95s both; }
-.intro.go .intro-shadow { animation: intro-shadow 2.75s linear 2.8s both; }
-.intro.go .intro-k { animation: intro-up .7s ease-out 5.35s both; }
-.intro.go .intro-t { animation: intro-up .8s ease-out 5.45s both; }
-.intro.go .intro-s { animation: intro-up .7s ease-out 5.8s both; }
-.intro.go .intro-down { animation: intro-show .6s ease 6.3s both, intro-nudge 2s ease-in-out 7s infinite; }
+.intro.go .intro-nav a:nth-child(1) { animation-delay: 6.85s; }
+.intro.go .intro-nav a:nth-child(2) { animation-delay: 6.95s; }
+.intro.go .intro-nav a:nth-child(3) { animation-delay: 7.05s; }
+.intro.go .intro-nav a:nth-child(4) { animation-delay: 7.15s; }
+.intro.go .intro-nav a:nth-child(5) { animation-delay: 7.25s; }
+.intro.go .intro-nav a:nth-child(6) { animation-delay: 7.35s; }
+/* 開場光影：陽光暈、光點飄浮，跟著照片一起淡出；照片稍微放大再慢慢退回原位 */
+.intro-stage { transform-origin: 53.26% 53.38%; }
+.intro.go .intro-stage { animation: intro-zoom 3.6s cubic-bezier(.25, .6, .3, 1) both; }
+@keyframes intro-zoom { from { scale: 1.06; } to { scale: 1; } }
+.intro-fx { position: absolute; inset: 0; z-index: 3; overflow: hidden; pointer-events: none; }
+.intro.go .intro-fx { animation: intro-fade-fx 1.4s ease-in-out 2.2s both; }
+@keyframes intro-fade-fx { to { opacity: 0; } }
+.fx-sun { position: absolute; right: -12%; top: -38%; width: 72%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 226, 170, .8), rgba(255, 200, 140, .3) 50%, transparent); mix-blend-mode: screen; animation: fx-sun 3.2s ease-in-out infinite alternate; }
+@keyframes fx-sun { from { transform: translate(0, 0) scale(1); opacity: .65; } to { transform: translate(-7%, 5%) scale(1.1); opacity: 1; } }
+.intro.go .fx-dust i { position: absolute; width: var(--s); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, rgba(255, 246, 226, .95), rgba(255, 236, 200, 0) 70%); filter: blur(.6px); opacity: 0; animation: fx-float var(--d) ease-in-out infinite; }
+@keyframes fx-float { 0% { opacity: 0; transform: translate(0, 0) scale(.6); } 35% { opacity: .9; } 100% { opacity: 0; transform: translate(var(--x), -70px) scale(1.1); } }
+.intro.go .intro-photo { animation: intro-fade 1.4s ease-in-out 2.2s both; }
+.intro.go .intro-fall { animation: intro-fall 1.15s 3.6s both; }
+.intro.go .intro-roll { animation: intro-roll 1.6s cubic-bezier(.25, .7, .35, 1) 4.75s both; }
+.intro.go .intro-shadow { animation: intro-shadow 2.75s linear 3.6s both; }
+.intro.go .intro-k { animation: intro-up .7s ease-out 6.15s both; }
+.intro.go .intro-t { animation: intro-up .8s ease-out 6.25s both; }
+.intro.go .intro-s { animation: intro-up .7s ease-out 6.6s both; }
+.intro.go .intro-down { animation: intro-show .6s ease 7.1s both, intro-nudge 2s ease-in-out 7.8s infinite; }
 @keyframes intro-fade { to { opacity: 0; filter: blur(10px); } }
 @keyframes intro-fall {
   0% { transform: translateY(0); animation-timing-function: cubic-bezier(.55, 0, 1, .45); }
@@ -440,4 +451,5 @@ h1, h2, h3, h4 { color: var(--ink); line-height: 1.35; margin: 0 0 .5em; }
   .intro-roll { transform: translateX(var(--rx, 0)) rotate(var(--rot, 0deg)); }
   .intro-shadow { opacity: 1; transform: translateX(var(--rx, 0)); }
   .intro-hi g { opacity: 1; }
+  .intro-fx { display: none; }
 }
