@@ -58,6 +58,35 @@ if (heroImgs.length > 1) {
   }, 4000);
 }
 
+// 藍莓寶寶的一生：捲到畫面才開始長，點畫面跳下一階段，播完可以重播
+const life2 = document.querySelector(".life2");
+if (life2) {
+  const STAGES = [0, 6.24, 12.87, 18.33, 24.57], END = 28; // 秒，跟 style.css 時間軸對齊
+  let timer, start = 0;
+  const finishIn = (sec) => { clearTimeout(timer); timer = setTimeout(() => life2.classList.add("done"), sec * 1000); };
+  const play = () => {
+    life2.classList.remove("play", "done"); void life2.offsetWidth;
+    life2.classList.add("play"); start = performance.now(); finishIn(END);
+  };
+  const seek = (t) => {
+    life2.getAnimations({ subtree: true }).forEach((an) => { an.currentTime = t * 1000; });
+    start = performance.now() - t * 1000; finishIn(END - t);
+  };
+  new IntersectionObserver((es, ob) => {
+    if (es[0].isIntersecting) { play(); ob.disconnect(); }
+  }, { threshold: .45 }).observe(life2);
+  life2.querySelector(".lf-replay").addEventListener("click", (e) => { e.stopPropagation(); play(); });
+  life2.querySelectorAll(".lf-dots span").forEach((d, i) => d.addEventListener("click", (e) => {
+    e.stopPropagation(); if (life2.classList.contains("play")) seek(STAGES[i] + .01);
+  }));
+  life2.addEventListener("click", () => {
+    if (!life2.classList.contains("play") || life2.classList.contains("done")) return;
+    const now = (performance.now() - start) / 1000;
+    const next = STAGES.find((t) => t > now + .3);
+    seek(next === undefined ? END : next + .01);
+  });
+}
+
 // 手機選單
 const toggle = document.querySelector(".nav-toggle");
 const nav = document.getElementById("nav");
