@@ -211,24 +211,36 @@ h1, h2, h3, h4 { color: var(--ink); line-height: 1.35; margin: 0 0 .5em; }
 /* 藍莓寶寶的一生：一棵樹慢慢長大的動畫（素材：成長期.pdf、無綠芽.png；底圖：藍莓展架_外框 第10頁） */
 .lf-svg { display: block; width: 100%; height: auto; }
 .lf-svg g[class] { transform-box: fill-box; }
-.lf-stage { position: absolute; left: 6%; top: 27%; width: 31%; }
-.lf-steps { position: relative; margin: 0; padding: 0; list-style: none; height: 28cqw; }
-.lf-steps li { position: absolute; left: 0; top: 0; display: flex; flex-direction: column; align-items: flex-start; opacity: 0; }
-.lf-steps i { font-style: normal; font-family: "Huninn", sans-serif; font-size: clamp(11px, 2cqw, 24px); color: var(--orange); letter-spacing: .12em; }
-.lf-steps b { margin-top: .2em; font-family: "Huninn", sans-serif; font-weight: 400; font-size: clamp(20px, 5.4cqw, 64px); color: var(--deep); letter-spacing: .08em; line-height: 1.1; padding-bottom: .12em; border-bottom: 3px solid var(--leaf); }
-.lf-steps span { margin-top: .5em; font-size: clamp(12px, 2.4cqw, 28px); color: #5f6060; font-weight: 500; letter-spacing: .08em; }
-.lf-steps p { margin: .9em 0 0; font-size: clamp(13px, 1.75cqw, 21px); line-height: 1.75; color: #6a6a6a; letter-spacing: .05em; }
-.lf-dots { display: flex; gap: 1.6cqw; margin-top: 3cqw; }
-.lf-dots span { width: 1.5cqw; height: 1.5cqw; min-width: 8px; min-height: 8px; border-radius: 50%; background: rgba(112, 103, 147, .2); }
-.lf-replay { position: absolute; right: 2.5%; bottom: 4%; padding: .5em 1.2em; border: 0; border-radius: 999px; background: rgba(255, 253, 246, .9); color: var(--deep); font: inherit; font-size: clamp(12px, 1.6cqw, 18px); cursor: pointer; opacity: 0; pointer-events: none; transition: opacity .4s; }
+/* 左字右動畫（版面跟首頁 hero 一樣） */
+.life2 { display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); gap: clamp(24px, 4vw, 56px); align-items: center; margin-top: 120px; }
+.life2 .lf-card { margin-top: 0; }
+.life-head { display: flex; align-items: center; gap: clamp(8px, 1.4vw, 18px); }
+.life-head-baby { width: clamp(112px, 12vw, 164px); height: auto; flex: none; }
+.life-head-title { margin: 0; line-height: 0; }
+.life-head-title svg { display: block; width: clamp(200px, 21vw, 288px); height: auto; fill: var(--baby); }
+.lf-stage { margin-top: clamp(22px, 3vw, 40px); }
+.lf-steps { position: relative; margin: 0; padding: 0; list-style: none; height: clamp(196px, 15.5vw, 216px); }
+.lf-steps li { position: absolute; left: 0; top: 0; right: 0; display: flex; flex-direction: column; align-items: flex-start; opacity: 0; }
+.lf-steps i { font-style: normal; font-family: "Huninn", sans-serif; font-size: clamp(12px, 1.1vw, 15px); color: var(--orange); letter-spacing: .12em; }
+.lf-steps b { margin-top: .2em; font-family: "Huninn", sans-serif; font-weight: 400; font-size: clamp(28px, 3vw, 42px); color: var(--deep); letter-spacing: .08em; line-height: 1.1; padding-bottom: .12em; border-bottom: 3px solid var(--leaf); }
+.lf-steps span { margin-top: .5em; font-size: clamp(15px, 1.3vw, 18px); color: #5f6060; font-weight: 500; letter-spacing: .08em; }
+.lf-steps p { margin: .8em 0 0; font-size: clamp(15px, 1.2vw, 17px); line-height: 1.8; color: #6a6a6a; letter-spacing: .05em; }
+.lf-dots { display: flex; gap: 12px; margin-top: 14px; }
+.lf-dots span { width: 11px; height: 11px; border-radius: 50%; background: rgba(112, 103, 147, .2); cursor: pointer; }
+.life2 .life-logo { left: 4%; top: 88%; width: 22%; }
+.lf-replay { position: absolute; right: 3%; bottom: 4%; display: grid; place-items: center; width: clamp(38px, 6cqw, 54px); aspect-ratio: 1; padding: 0; border: 0; border-radius: 50%; background: rgba(255, 253, 246, .92); color: var(--deep); font: inherit; font-size: clamp(20px, 3.2cqw, 30px); line-height: 1; cursor: pointer; box-shadow: 0 2px 8px rgba(64, 56, 95, .15); opacity: 0; pointer-events: none; transition: opacity .4s, transform .2s; }
+.lf-replay:hover { transform: rotate(-30deg); }
 .life2.done .lf-replay { opacity: 1; pointer-events: auto; }
-.life2.play:not(.done) { cursor: pointer; }
-.lf-dots span { cursor: pointer; }
-.lf-hint { position: absolute; right: 2.5%; bottom: 4%; padding: .45em 1.1em; border-radius: 999px; background: rgba(255, 253, 246, .75); color: var(--deep); font-size: clamp(11px, 1.4cqw, 16px); letter-spacing: .06em; opacity: 0; pointer-events: none; transition: opacity .4s; }
-.life2.play:not(.done) .lf-hint { opacity: .85; }
-.lf-hint2 { position: absolute; right: calc(2.5% + 9.5em); bottom: 4%; padding: .45em 1em; border-radius: 999px; background: rgba(255, 253, 246, .75); color: var(--deep); font-size: clamp(12px, 1.5cqw, 17px); letter-spacing: .06em; opacity: 0; pointer-events: none; transition: opacity .6s .3s; }
-.life2.done .lf-hint2 { opacity: .9; }
+.life2.play:not(.done) .lf-card { cursor: pointer; }
 .life2.done .lf-bb { cursor: pointer; }
+@media (max-width: 900px) {
+  .life2 { grid-template-columns: 1fr; gap: 0; }
+  .life-side { display: contents; }
+  .life-head { order: 1; justify-content: center; margin-bottom: 22px; }
+  .life2 .lf-card { order: 2; }
+  .lf-stage { order: 3; margin-top: 22px; padding-inline: 4px; }
+  .lf-steps { height: 172px; }
+}
 /* 起始狀態：全部藏起來 */
 .life2 .lf-bare, .life2 .lf-sprout, .life2 .lf-bush, .life2 .lf-pop, .life2 .lf-bee, .life2 .lf-br, .life2 .lf-bb { opacity: 0; }
 /* 時間軸（秒）：萌芽 0.4｜開花 6.2｜幼果 12.9｜轉色 18.3｜成熟 24.6（每階段約 6 秒） */
@@ -269,21 +281,6 @@ h1, h2, h3, h4 { color: var(--ink); line-height: 1.35; margin: 0 0 .5em; }
 @keyframes lf-bob2 { 0%, 100% { transform: none; } 25% { transform: translate(-130px, -90px) rotate(-8deg); } 50% { transform: translate(-220px, -30px) rotate(6deg); } 75% { transform: translate(-90px, -140px) rotate(-5deg); } }
 @keyframes lf-txt { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 @keyframes lf-dot { to { background: var(--purple); transform: scale(1.25); } }
-@container (max-width: 640px) {
-  .life2 .life-title { top: 6.3cqw; }
-  .life2 .life-logo { top: 59.7cqw; }
-  .life2 .lf-replay, .life2 .lf-hint, .life2 .lf-hint2 { top: 58cqw; bottom: auto; }
-  .lf-hint2 { right: calc(2.5% + 8em); }
-  .lf-stage { top: 20cqw; }
-  .lf-steps p { position: absolute; top: calc(46.7cqw + 14px); left: calc(18px - 6cqw); width: calc(100cqw - 36px); margin: 0; font-size: 14px; line-height: 1.7; }
-  .lf-steps b { font-size: 18px; border-bottom-width: 2px; }
-  .lf-steps span { font-size: 11px; }
-  .lf-steps i { font-size: 10px; }
-  .lf-steps { height: 62px; }
-}
-@media (max-width: 700px) {
-  .life2 { padding-bottom: 92px; background: #eeeeec; }
-}
 @media (prefers-reduced-motion: reduce) {
   .life2 .lf-b2, .life2 .lf-bb, .life2 .lf-steps li:nth-child(5) { opacity: 1 !important; }
 }
