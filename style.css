@@ -511,6 +511,9 @@ h1, h2, h3, h4 { color: var(--ink); line-height: 1.35; margin: 0 0 .5em; }
 
 /* footer */
 .site-footer { background: var(--baby); color: #f4f1ea; position: relative; padding: 4px 0 30px; }
+:root { --hills: clamp(200px, 19.5vw, 400px); }
+.footer-hills { position: absolute; left: 0; bottom: calc(100% - 1px); width: 100%; height: var(--hills); pointer-events: none; }
+body main > section:last-of-type { padding-bottom: calc(var(--hills) + 40px) !important; }
 .footer-in { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px; padding-top: 24px; }
 .site-footer .brand { color: #fff; }
 .footer-nav { display: flex; flex-wrap: wrap; gap: 6px 22px; }
