@@ -224,6 +224,7 @@ const BQ = [
 
 (function () {
   const box = document.getElementById("bq");
+  if (!box) return; // 其他分頁沒有問答
   const $ = s => box.querySelector(s);
   const dots = $(".bq-dots"), card = $(".bq-card"), no = $(".bq-no"), art = $(".bq-art"), info = $(".bq-info"),
         bub = $(".bq-game .bq-bubble"), baby = $(".bq-game .bq-baby"), opts = $(".bq-opts"), next = $(".bq-next");
