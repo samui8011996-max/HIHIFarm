@@ -49,6 +49,9 @@ h1, h2, h3, h4 { color: var(--ink); line-height: 1.35; margin: 0 0 .5em; }
 .nav a:hover { background: var(--paper-2); }
 .nav a.nav-shop { background: var(--baby); color: #fff; margin-left: 6px; }
 .nav a.nav-shop:hover { background: var(--deep); }
+.nav a.nav-fb { flex: none; width: 40px; height: 40px; margin-left: 8px; padding: 0; line-height: 0; border-radius: 50%; }
+.nav-fb svg { width: 100%; height: 100%; fill: var(--baby); transition: fill .2s; }
+.nav-fb:hover svg { fill: var(--deep); }
 .nav-toggle { display: none; }
 
 /* ---------- buttons ---------- */
@@ -509,6 +512,7 @@ h1, h2, h3, h4 { color: var(--ink); line-height: 1.35; margin: 0 0 .5em; }
   .nav.open { display: flex; }
   .nav a { padding: 12px 14px; font-size: 17px; }
   .nav a.nav-shop { margin: 8px 0 0; text-align: center; }
+  .nav a.nav-fb { width: 44px; height: 44px; margin: 14px auto 0; }
   .hero-in, .about-grid, .pick-hero, .news-grid { grid-template-columns: 1fr; }
   .hero-art { max-width: 460px; width: 100%; margin-inline: auto; }
   .variety { grid-template-columns: 1fr; max-width: 420px; margin-inline: auto; }
