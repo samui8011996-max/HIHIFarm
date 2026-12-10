@@ -581,6 +581,8 @@ h1, h2, h3, h4 { color: var(--ink); line-height: 1.35; margin: 0 0 .5em; }
   .contact-links .contact-card { padding-right: 10px; }
   .contact-links svg { width: 40px; height: 40px; }
   .copy-btn { min-width: 0; padding: 8px 12px; font-size: 14px; }
+  .btns { flex-wrap: nowrap; gap: 10px; }
+  .btns .btn:not(:only-child) { flex: 1 1 0; padding-inline: 6px; text-align: center; white-space: nowrap; font-size: min(16px, 4.1vw); letter-spacing: 0; }
   .sec-title { font-size: min(27px, 7vw); }
   .sec-title span { padding: 10px 22px 12px 46px; letter-spacing: .02em; }
   .facts { grid-template-columns: 1fr; }

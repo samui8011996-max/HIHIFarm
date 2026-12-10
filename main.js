@@ -5,10 +5,9 @@
 // =====================================================================
 const SHOP_URL = "https://www.hihifarmhoulong.com";
 
-// 有 data-shop 的連結 → 接到商店對應頁面，另開分頁
+// 有 data-shop 的連結 → 接到商店對應頁面，同一頁開啟
 document.querySelectorAll("[data-shop]").forEach(a => {
   a.href = SHOP_URL + a.dataset.shop;
-  a.target = "_blank";
   a.rel = "noopener";
 });
 
