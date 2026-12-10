@@ -101,6 +101,10 @@ h1, h2, h3, h4 { color: var(--ink); line-height: 1.35; margin: 0 0 .5em; }
 .intro.go .intro-nav a:nth-child(4) { animation-delay: 7.15s; }
 .intro.go .intro-nav a:nth-child(5) { animation-delay: 7.25s; }
 .intro.go .intro-nav a:nth-child(6) { animation-delay: 7.35s; }
+.intro.go .intro-nav a:nth-child(7) { animation-delay: 7.45s; }
+.intro-nav .intro-fb { width: 46px; height: 46px; margin-top: 10px; padding: 0; border: 0; line-height: 0; }
+.intro-fb svg { width: 100%; height: 100%; fill: var(--baby); transition: fill .2s, scale .2s; }
+.intro-fb:hover svg { fill: var(--deep); scale: 1.08; }
 /* 開場光影：陽光暈、光點飄浮，跟著照片一起淡出；照片稍微放大再慢慢退回原位 */
 .intro-stage { transform-origin: 53.26% 53.38%; }
 .intro.go .intro-stage { animation: intro-zoom 3.6s cubic-bezier(.25, .6, .3, 1) both; }
@@ -540,7 +544,8 @@ h1, h2, h3, h4 { color: var(--ink); line-height: 1.35; margin: 0 0 .5em; }
   .d-branch { right: -4%; width: 28%; }
   }
 @media (max-width: 520px) {
-  .intro-nav { display: none; }
+  .intro-nav { right: 18px; top: auto; bottom: 18px; transform: none; }
+  .intro-nav a:not(.intro-fb) { display: none; }
   .intro-svg { margin-inline: auto; width: min(200px, 54vw); }
   .intro + .hero { padding-top: 110px; }
   /* 手機直式：照片保持完整高度（手指不裁），只裁左右兩側背景 */
