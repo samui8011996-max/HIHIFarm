@@ -64,10 +64,21 @@ if (life2) {
   const STAGES = [0, 6.24, 12.87, 18.33, 24.57], END = 28; // 秒，跟 style.css 時間軸對齊
   let timer, start = 0;
   const finishIn = (sec) => { clearTimeout(timer); timer = setTimeout(() => life2.classList.add("done"), sec * 1000); };
-  const picked = [];
+  const berries = [...life2.querySelectorAll(".lf-bb")];
+  let drag = null, cheer;
+  const resetPick = () => {
+    clearTimeout(cheer); drag = null;
+    berries.forEach((g) => {
+      g.getAnimations().forEach((an) => { if (!(an instanceof CSSAnimation)) an.cancel(); });
+      g.style.transform = g.style.pointerEvents = g.style.visibility = ""; g.classList.remove("dragging");
+      for (let s = g.previousElementSibling, n = 0; s && n < 2; s = s.previousElementSibling, n++) s.style.visibility = "";
+    });
+    pile.innerHTML = "";
+    life2.classList.remove("done", "harvest");
+  };
   const play = () => {
-    picked.splice(0).forEach(([g, an, sib]) => { an.cancel(); g.style.pointerEvents = ""; sib.forEach((x) => (x.style.visibility = "")); });
-    life2.classList.remove("play", "done"); void life2.offsetWidth;
+    resetPick();
+    life2.classList.remove("play"); void life2.offsetWidth;
     life2.classList.add("play"); start = performance.now(); finishIn(END);
   };
   const seek = (t) => {
@@ -79,29 +90,90 @@ if (life2) {
   }, { threshold: .45 }).observe(life2);
   life2.querySelector(".lf-replay").addEventListener("click", (e) => { e.stopPropagation(); play(); });
   life2.querySelectorAll(".lf-dots span").forEach((d, i) => d.addEventListener("click", (e) => {
-    e.stopPropagation(); if (life2.classList.contains("play")) seek(STAGES[i] + .01);
+    e.stopPropagation(); if (life2.classList.contains("play")) { resetPick(); seek(STAGES[i] + .01); }
   }));
-  // 停在最後畫面時，點藍莓會掉下來（收成）
+  // 成熟期：藍莓可以拖進籃子；點一下或放在別處就掉到地上，地上的也能再撿起來
   const svg = life2.querySelector(".lf-svg");
-  life2.querySelectorAll(".lf-bb").forEach((g) => g.addEventListener("click", (e) => {
-    if (!life2.classList.contains("done")) return;
-    e.stopPropagation();
-    const r = g.getBoundingClientRect(), sr = svg.getBoundingClientRect();
-    const vb = svg.viewBox.baseVal;
-    const ppu = (sr.width / vb.width) * 1.45 * 0.97504; // 螢幕 px / 這組座標單位
-    const ground = sr.top + sr.height * ((1446 - vb.y) / vb.height);
-    const dy = (ground - r.bottom) / ppu;
-    const sib = [g.previousElementSibling, g.previousElementSibling?.previousElementSibling].filter(Boolean);
-    sib.forEach((x) => (x.style.visibility = "hidden"));
-    g.style.pointerEvents = "none";
-    const an = g.animate([
-      { transform: "none", offset: 0, easing: "cubic-bezier(.55, 0, 1, .45)" },
-      { transform: `translateY(${dy}px)`, offset: .72, easing: "ease-out" },
-      { transform: `translateY(${dy - 14}px)`, offset: .84, easing: "ease-in" },
-      { transform: `translateY(${dy}px)`, offset: 1 },
-    ], { duration: 900, fill: "forwards" });
-    picked.push([g, an, sib]);
-  }));
+  const pile = life2.querySelector(".lf-pile"), basketImg = life2.querySelector(".lf-basket img");
+  // 藍莓在籃子裡的中心點（%），由籃底往上堆；超出籃緣的部分由前籃圖層蓋住
+  const SLOTS = [[39, 77.5], [57.5, 75.5], [76, 71], [28, 66], [47, 62.5], [66.5, 58.5], [80, 56], [22, 44], [40, 43], [58.5, 40.5], [75.5, 39.5], [50, 32], [67.5, 30]];
+  const geo = () => {
+    const sr = svg.getBoundingClientRect(), vb = svg.viewBox.baseVal;
+    return { ppu: (sr.width / vb.width) * 1.45 * 0.97504, ground: sr.top + sr.height * ((1446 - vb.y) / vb.height) };
+  };
+  // 目前位移（掉落動畫播到一半也量得到）
+  const offset = (g) => {
+    const t = getComputedStyle(g).transform;
+    if (!t || t === "none") return { x: 0, y: 0 };
+    const m = new DOMMatrixReadOnly(t); return { x: m.m41, y: m.m42 };
+  };
+  const stopFall = (g) => g.getAnimations().forEach((an) => { if (!(an instanceof CSSAnimation)) an.cancel(); });
+  const fall = (g, p) => {
+    const { ppu, ground } = geo(), r = g.getBoundingClientRect();
+    const card = svg.getBoundingClientRect(), bk = basketImg.getBoundingClientRect(), half = r.width / 2;
+    // 落點留在畫面內，也不要掉到籃子後面看不到
+    const cx = r.left + half, edge = bk.left - half * .8;
+    const tx = Math.max(card.left + half, cx > edge ? edge - Math.random() * r.width * 1.6 : cx);
+    // 空中放手就落到地面；放在土上就留在原地（不超出畫面底）
+    const land = r.bottom < ground ? ground : Math.min(r.bottom, card.bottom - 6);
+    const to = { x: p.x + (tx - cx) / ppu, y: p.y + (land - r.bottom) / ppu };
+    const at = (dy = 0) => `translate(${to.x}px, ${to.y + dy}px)`;
+    const drop = to.y - p.y > 5;
+    g.style.transform = at();
+    g.animate(drop ? [
+      { transform: `translate(${p.x}px, ${p.y}px)`, easing: "cubic-bezier(.55, 0, 1, .45)" },
+      { transform: at(), offset: .72, easing: "ease-out" },
+      { transform: at(-14), offset: .84, easing: "ease-in" },
+      { transform: at() },
+    ] : [{ transform: `translate(${p.x}px, ${p.y}px)` }, { transform: at() }], { duration: drop ? 900 : 250 });
+  };
+  const intoBasket = (g) => {
+    g.style.visibility = "hidden"; g.style.pointerEvents = "none";
+    const n = pile.children.length, [x, y] = SLOTS[n % SLOTS.length];
+    const im = document.createElement("img");
+    im.src = g.querySelector("image").getAttribute("href"); im.alt = "";
+    im.style.left = (x - 11.3) + "%"; im.style.top = (y - 11.9) + "%";
+    pile.appendChild(im);
+    if (pile.children.length === berries.length) cheer = setTimeout(() => life2.classList.add("harvest"), 800);
+  };
+  // 放在籃子上、或在籃子正上方放手，都算收進籃子
+  const inBasket = (x, y) => {
+    const b = basketImg.getBoundingClientRect(), m = b.width * .12, top = svg.getBoundingClientRect().top;
+    return (x > b.left - m && x < b.right + m && y > b.top - m && y < b.bottom + m) || (x > b.left && x < b.right && y > top && y < b.top);
+  };
+  // 成熟期藍莓一出來就能摘（不用等整段播完）
+  const canPick = () => life2.classList.contains("done") || (life2.classList.contains("play") && (performance.now() - start) / 1000 > 25.4);
+  berries.forEach((g) => {
+    const sib = [g.previousElementSibling, g.previousElementSibling.previousElementSibling]; // 同位置的紅果、綠果
+    g.addEventListener("touchstart", (e) => { if (canPick()) e.preventDefault(); }, { passive: false });
+    g.addEventListener("pointerdown", (e) => {
+      if (!canPick() || drag) return;
+      e.preventDefault(); e.stopPropagation();
+      g.setPointerCapture(e.pointerId);
+      sib.forEach((x) => (x.style.visibility = "hidden"));
+      const base = offset(g); stopFall(g);
+      g.style.transform = `translate(${base.x}px, ${base.y}px)`;
+      drag = { g, base, p: base, x0: e.clientX, y0: e.clientY, moved: false, ppu: geo().ppu };
+      g.classList.add("dragging");
+    });
+    g.addEventListener("pointermove", (e) => {
+      if (!drag || drag.g !== g) return;
+      const dx = e.clientX - drag.x0, dy = e.clientY - drag.y0;
+      if (Math.hypot(dx, dy) > 6) drag.moved = true;
+      drag.p = { x: drag.base.x + dx / drag.ppu, y: drag.base.y + dy / drag.ppu };
+      g.style.transform = `translate(${drag.p.x}px, ${drag.p.y}px)`;
+    });
+    const end = (e) => {
+      if (!drag || drag.g !== g) return;
+      const { p, moved } = drag; drag = null;
+      g.classList.remove("dragging");
+      if (moved && e.type === "pointerup" && inBasket(e.clientX, e.clientY)) intoBasket(g);
+      else fall(g, p);
+    };
+    g.addEventListener("pointerup", end);
+    g.addEventListener("pointercancel", end);
+    g.addEventListener("click", (e) => e.stopPropagation());
+  });
   life2.querySelector(".lf-card").addEventListener("click", () => {
     if (!life2.classList.contains("play") || life2.classList.contains("done")) return;
     const now = (performance.now() - start) / 1000;
