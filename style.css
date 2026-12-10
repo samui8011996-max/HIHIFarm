@@ -510,14 +510,16 @@ h1, h2, h3, h4 { color: var(--ink); line-height: 1.35; margin: 0 0 .5em; }
 .contact-links small { display: block; font-size: 14px; font-weight: 500; color: var(--purple); }
 
 /* footer */
-.site-footer { background: var(--baby); color: #f4f1ea; position: relative; padding: 4px 0 30px; }
+.site-footer { background: #bfccab; color: var(--deep); position: relative; padding: 4px 0 30px; }
 :root { --hills: clamp(200px, 19.5vw, 400px); }
 .footer-hills { position: absolute; left: 0; bottom: calc(100% - 1px); width: 100%; height: var(--hills); pointer-events: none; }
+.hill-m { display: none; }
+@media (max-width: 700px) { .hill-d { display: none; } .hill-m { display: inline; } }
 body main > section:last-of-type { padding-bottom: calc(var(--hills) + 40px) !important; }
 .footer-in { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px; padding-top: 24px; }
-.site-footer .brand { color: #fff; }
+.site-footer .brand { color: var(--deep); }
 .footer-nav { display: flex; flex-wrap: wrap; gap: 6px 22px; }
-.footer-nav a { color: #f4f1ea; text-decoration: none; font-size: 15px; }
+.footer-nav a { color: var(--deep); text-decoration: none; font-size: 15px; }
 .footer-nav a:hover { text-decoration: underline; }
 .copy { margin: 0; font-size: 14px; opacity: .85; }
 
