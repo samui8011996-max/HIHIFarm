@@ -3,7 +3,7 @@
 // 購物、結帳、金流都在 Shopstore。之後商店綁好網域（例如 shop.hihifarmhoulong.com），
 // 只要改下面這一行，全站的「選購／預約」連結就會一起換。
 // =====================================================================
-const SHOP_URL = "https://b10036089.shopstore.tw";
+const SHOP_URL = "https://www.hihifarmhoulong.com";
 
 // 有 data-shop 的連結 → 接到商店對應頁面，另開分頁
 document.querySelectorAll("[data-shop]").forEach(a => {
