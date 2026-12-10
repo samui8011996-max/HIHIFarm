@@ -437,3 +437,27 @@ const BQ = [
 
   start();
 })();
+
+/* 聯絡我們：一鍵複製信箱 */
+document.querySelectorAll("[data-copy]").forEach((btn) => {
+  const label = btn.textContent;
+  let timer;
+  btn.addEventListener("click", async () => {
+    const text = btn.dataset.copy;
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      const t = document.createElement("textarea");
+      t.value = text;
+      t.style.cssText = "position:fixed;opacity:0";
+      document.body.append(t);
+      t.select();
+      document.execCommand("copy");
+      t.remove();
+    }
+    btn.textContent = "已複製";
+    btn.classList.add("done");
+    clearTimeout(timer);
+    timer = setTimeout(() => { btn.textContent = label; btn.classList.remove("done"); }, 2000);
+  });
+});
