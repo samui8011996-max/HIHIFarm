@@ -367,7 +367,10 @@ h1, h2, h3, h4 { color: var(--ink); line-height: 1.35; margin: 0 0 .5em; }
 
 /* shop */
 .shop-card { position: relative; display: grid; grid-template-columns: 1.12fr 1fr; gap: 56px; align-items: center; }
-.shop-card > img:first-child { width: 100%; height: auto; border-radius: 46% 54% 48% 52% / 54% 48% 52% 46%; border: 8px solid #fff; box-shadow: var(--shadow); object-fit: cover; object-position: 50% 0; aspect-ratio: 1.2; }
+.shop-photo { position: relative; overflow: hidden; width: 100%; border-radius: 46% 54% 48% 52% / 54% 48% 52% 46%; border: 8px solid #fff; background: #fff; box-shadow: var(--shadow); aspect-ratio: 1.2; }
+.shop-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; opacity: 0; transition: opacity 1.2s ease; }
+.shop-photo img:nth-child(2) { object-position: 45% 60%; }
+.shop-photo img.on { opacity: 1; }
 .shop-body { padding: 20px 0 60px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; }
 .shop-word { display: block; width: min(330px, 100%); height: auto; fill: var(--paper); margin-bottom: 28px; }
 .shop-name { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; margin-bottom: 10px; }
@@ -380,21 +383,20 @@ h1, h2, h3, h4 { color: var(--ink); line-height: 1.35; margin: 0 0 .5em; }
 .goods-photo { width: 100%; height: auto; border-radius: var(--radius); box-shadow: var(--shadow); }
 .goods p { margin-top: 0; font-size: 18px; }
 
-/* 藍莓小學堂：問答遊戲（版面仿藍莓展架：上方紫色波浪帶 + 米色紙） */
+/* 藍莓小學堂：問答遊戲（米色紙） */
 .bq { position: relative; background: var(--paper); border-radius: 32px; box-shadow: var(--shadow); max-width: 1040px; margin: 30px auto 0; padding: 0 44px 46px; }
-.bq-band { position: relative; margin: 0 -44px 36px; padding: 22px 30px 46px; background: var(--band); border-radius: 32px 32px 0 0; text-align: center; color: #fff; }
-.bq-band::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 34px; background: var(--paper); border-radius: 60% 40% 0 0 / 100% 100% 0 0; }
+.bq-band { margin: 0 0 26px; padding: 30px 0 0; text-align: center; color: var(--purple); }
 .bq-no { display: block; font-family: "Huninn", sans-serif; font-size: 26px; letter-spacing: .12em; margin-bottom: 10px; }
 .bq-dots { display: flex; justify-content: center; gap: 10px; }
-.bq-dots i { width: 13px; height: 13px; border-radius: 50%; background: rgba(255,255,255,.45); transition: all .3s; }
-.bq-dots i.on { background: #fff; transform: scale(1.35); box-shadow: 0 0 0 3px rgba(255,255,255,.35); }
-.bq-dots i.ok { background: var(--leaf-soft); }
+.bq-dots i { width: 13px; height: 13px; border-radius: 50%; background: #d9d0e6; transition: all .3s; }
+.bq-dots i.on { background: var(--baby); transform: scale(1.35); box-shadow: 0 0 0 3px rgba(96,89,128,.2); }
+.bq-dots i.ok { background: var(--leaf); }
 .bq-dots i.ng { background: var(--deep); }
 
 /* 裝飾 */
 .bq-deco { position: absolute; pointer-events: none; z-index: 3; }
 .bq-d-branch { width: 150px; right: -46px; top: -40px; transform: rotate(28deg); }
-.bq-d-bee { width: 70px; right: 34%; top: 96px; animation: buzz 6s ease-in-out infinite; }
+.bq-d-bee { width: 70px; right: 26%; top: 26px; animation: buzz 6s ease-in-out infinite; }
 .bq-d-berry1 { width: 78px; left: -30px; top: 104px; }
 .bq.done .bq-d-bee { display: none; }
 
@@ -537,7 +539,7 @@ body main > section:last-of-type { padding-bottom: calc(var(--hills) + 40px) !im
   .variety { grid-template-columns: 1fr; max-width: 420px; margin-inline: auto; }
   .photo-strip { grid-template-columns: repeat(2, 1fr); }
   .shop-card { grid-template-columns: 1fr; gap: 0; }
-  .shop-card > img:first-child { max-width: 480px; margin-inline: auto; }
+  .shop-photo { max-width: 480px; margin-inline: auto; }
   .shop-body { width: 100%; max-width: 480px; margin-inline: auto; padding: 34px 6px 130px; }
   .shop-word { width: min(260px, 80%); margin: 0 auto 24px; }
   .steps { grid-template-columns: 1fr; gap: 30px; }
@@ -547,7 +549,7 @@ body main > section:last-of-type { padding-bottom: calc(var(--hills) + 40px) !im
   .sec-title.left { text-align: center; }
   .baby-contact { width: 160px; }
   .bq { padding: 0 16px 30px; border-radius: 26px; }
-  .bq-band { margin: 0 -16px 28px; border-radius: 26px 26px 0 0; padding: 18px 16px 40px; }
+  .bq-band { margin-bottom: 20px; padding-top: 22px; }
   .bq-no { font-size: 21px; }
   .bq-game { grid-template-columns: 1fr; gap: 26px; }
   .bq-card { width: min(420px, 100%); margin-inline: auto; }
@@ -710,4 +712,55 @@ body main > section:last-of-type { padding-bottom: calc(var(--hills) + 40px) !im
   .ab-end .baby { width: 150px; }
   .ab-doc { padding: 28px 22px; }
   .ab-doc h2 { font-size: 20px; }
+}
+
+/* ---------- 藍莓小學堂 手機版：題目、選項、解答一個畫面看完，不用滑 ---------- */
+@media (max-width: 700px) {
+  .bq { padding: 0 14px 16px; margin-inline: -8px; }
+  .bq-band { display: flex; align-items: center; justify-content: space-between; margin: 0 4px 10px; padding-top: 14px; }
+  .bq-no { font-size: 18px; margin: 0; letter-spacing: .06em; }
+  .bq-dots { gap: 7px; }
+  .bq-dots i { width: 9px; height: 9px; }
+  .bq-deco { display: none; }
+
+  .bq-game { grid-template: "art art" auto "baby bubble" auto "opts opts" auto "acts acts" auto / 82px 1fr; gap: 12px; align-items: center; }
+  .bq-side, .bq-game .bq-stage, .bq-answer { display: contents; }
+  .bq-game .bq-bubble { grid-area: bubble; margin: 0; padding: 10px 14px; font-size: 16px; line-height: 1.6; border-radius: 18px; box-shadow: 0 4px 0 rgba(165,148,181,.25); }
+  .bq-game .bq-bubble::before { left: -15px; top: 50%; bottom: auto; margin-top: -8px; border-width: 8px 15px 8px 0; border-color: transparent var(--band) transparent transparent; }
+  .bq-game .bq-bubble::after { left: -10px; top: 50%; bottom: auto; margin-top: -6px; border-width: 6px 11px 6px 0; border-color: transparent #fff transparent transparent; }
+  .bq-game .bq-baby { grid-area: baby; width: 82px; margin: 0; }
+
+  .bq-card:not(.show) { grid-area: art; width: 100%; aspect-ratio: auto; height: 84px; }
+  .bq-card .bq-q { display: none; }
+  .bq-card:not(.show) .bq-art { inset: 0; flex-wrap: nowrap; gap: 18px; }
+  .bq-card:not(.show) .bq-art img { height: 76px; width: auto; max-width: 30%; max-height: 100%; }
+
+  .bq-opts { grid-area: opts; margin: 0; gap: 10px; align-self: start; }
+  .bq-opts.four { grid-template-columns: 1fr 1fr; }
+  .bq-opts button { font-size: 17px; padding: 8px 12px; gap: 10px; min-height: 50px; }
+  .bq-opts button em { width: 30px; height: 30px; }
+  .bq-acts { grid-area: acts; min-height: 0; text-align: right; }
+  .bq-acts .btn { padding: 10px 26px; font-size: 17px; }
+
+  /* 答完：插圖收起來，變成「看知識小卡」按鈕，跟「下一題」排同一列 */
+  .bq-game:has(.bq-card.show) { grid-template: "baby baby bubble" auto "opts opts opts" auto "card card acts" auto / 82px 70px 1fr; }
+  .bq-game:has(.bq-card.show) .bq-baby { width: 82px; }
+  .bq-game:has(.bq-card.show) .bq-bubble { margin-left: -82px; }
+  .bq-card.show { grid-area: card; width: auto; margin: 0; }
+  .bq-card.show .bq-info, .bq-card.show .bq-art { display: none; }
+  .bq-card.show .bq-zoomhint { position: static; transform: none; display: block; padding: 10px 0; text-align: center; border: 2px solid var(--band); border-radius: 999px; background: #fff; font-size: 0; }
+  .bq-zoomhint::after { content: "看知識小卡"; font-size: 16px; }
+
+  .bq-bug, .bq-name { height: 48px; min-height: 0; }
+  .bq-opts .bq-bug { padding: 4px; display: grid; }
+  .bq-bug img { height: 38px; }
+  .bq-opts .bq-name { justify-content: center; padding: 0 14px; }
+  .bq-mcol { gap: 8px; }
+  .bq-match { margin: 0; }
+}
+/* 很矮的手機（例如 iPhone SE）：題目插圖縮小 */
+@media (max-width: 700px) and (max-height: 620px) {
+  .bq-card:not(.show) { height: 56px; }
+  .bq-card:not(.show) .bq-art img { height: 52px; }
+  .bq-game { gap: 8px; }
 }

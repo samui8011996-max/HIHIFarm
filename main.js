@@ -47,15 +47,16 @@ if (intro) {
 }
 
 // 主視覺圓框照片輪播（4 秒換一張，淡入淡出）
-const heroImgs = document.querySelectorAll(".hero-photo img");
-if (heroImgs.length > 1) {
+document.querySelectorAll(".hero-photo, .shop-photo").forEach(frame => {
+  const imgs = frame.querySelectorAll("img");
+  if (imgs.length < 2) return;
   let cur = 0;
   setInterval(() => {
-    heroImgs[cur].classList.remove("on");
-    cur = (cur + 1) % heroImgs.length;
-    heroImgs[cur].classList.add("on");
+    imgs[cur].classList.remove("on");
+    cur = (cur + 1) % imgs.length;
+    imgs[cur].classList.add("on");
   }, 4000);
-}
+});
 
 // 藍莓寶寶的一生：捲到畫面才開始長，點畫面跳下一階段，播完可以重播
 const life2 = document.querySelector(".life2");
@@ -269,6 +270,7 @@ const BQ = [
     setBaby(baby, "wave");
     say(bub, (idx === 0 ? "嗨！我是藍莓寶寶，來考考你認不認識我～<br>" : "") + `<b>${q.q}</b>`);
     opts.innerHTML = "";
+    opts.classList.toggle("four", !!q.o && q.o.length === 4);   // 四個選項都很短，手機排兩欄
     next.hidden = true;
     if (q.type === "match") return matchRound(q);
     q.o.forEach((t, i) => {
