@@ -299,11 +299,17 @@ const BQ = [
     if (right) score++;
     dots.children[idx].classList.add(right ? "ok" : "ng");
     setBaby(baby, right ? "wave" : "sad", right ? "hop" : "shake");
-    say(bub, (right ? "<b>答對了！</b>" : "<b>差一點點！</b>") + extra + q.d);
+    say(bub, (right ? "<b>答對了！</b>" : "<b>差一點點！</b>") + extra + `<span class="bq-d">${q.d}</span>`);
     info.innerHTML = kcard(q.id);
-    card.classList.add("show");
-    next.hidden = false;
     next.textContent = idx === order.length - 1 ? "看結果 →" : "下一題 →";
+    const show = () => { card.classList.add("show"); next.hidden = false; };
+    // 手機會把選項換成知識小卡，先停一下讓人看到自己選對還是選錯
+    if (!matchMedia("(max-width: 700px)").matches) return show();
+    setTimeout(() => {
+      show();
+      const top = box.getBoundingClientRect().top;
+      if (top < 60 || top > 130) box.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, q.type === "match" && !right ? 2600 : 1100);
   }
 
   // ---------- 連連看 ----------

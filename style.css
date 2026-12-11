@@ -742,14 +742,13 @@ body main > section:last-of-type { padding-bottom: calc(var(--hills) + 40px) !im
   .bq-acts { grid-area: acts; min-height: 0; text-align: right; }
   .bq-acts .btn { padding: 10px 26px; font-size: 17px; }
 
-  /* 答完：插圖收起來，變成「看知識小卡」按鈕，跟「下一題」排同一列 */
-  .bq-game:has(.bq-card.show) { grid-template: "baby baby bubble" auto "opts opts opts" auto "card card acts" auto / 82px 70px 1fr; }
-  .bq-game:has(.bq-card.show) .bq-baby { width: 82px; }
-  .bq-game:has(.bq-card.show) .bq-bubble { margin-left: -82px; }
-  .bq-card.show { grid-area: card; width: auto; margin: 0; }
-  .bq-card.show .bq-info, .bq-card.show .bq-art { display: none; }
-  .bq-card.show .bq-zoomhint { position: static; transform: none; display: block; padding: 10px 0; text-align: center; border: 2px solid var(--band); border-radius: 999px; background: #fff; font-size: 0; }
-  .bq-zoomhint::after { content: "看知識小卡"; font-size: 16px; }
+  /* 答完：選項收起來，換成知識小卡；「下一題」貼在畫面下方，一直看得到 */
+  .bq-game:has(.bq-card.show) { grid-template: "baby bubble" auto "card card" auto "acts acts" auto / 60px 1fr; }
+  .bq-game:has(.bq-card.show) .bq-baby { width: 60px; }
+  .bq-game:has(.bq-card.show) .bq-opts, .bq-game:has(.bq-card.show) .bq-d, .bq-zoomhint { display: none; }
+  .bq-card.show { grid-area: card; width: auto; margin: -4px -8px 0; }
+  .bq-card.show .bq-art { display: none; }
+  .bq-game:has(.bq-card.show) .bq-acts { position: sticky; bottom: 12px; z-index: 2; margin-top: -6px; }
 
   .bq-bug, .bq-name { height: 48px; min-height: 0; }
   .bq-opts .bq-bug { padding: 4px; display: grid; }
