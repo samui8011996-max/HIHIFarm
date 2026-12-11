@@ -393,7 +393,7 @@ h1, h2, h3, h4 { color: var(--ink); line-height: 1.35; margin: 0 0 .5em; }
 .bq-dots i { width: 13px; height: 13px; border-radius: 50%; background: #d9d0e6; transition: all .3s; }
 .bq-dots i.on { background: var(--baby); transform: scale(1.35); box-shadow: 0 0 0 3px rgba(96,89,128,.2); }
 .bq-dots i.ok { background: var(--leaf); }
-.bq-dots i.ng { background: var(--deep); }
+.bq-dots i.ng { background: #cf5f5f; }
 
 /* 裝飾 */
 .bq-deco { position: absolute; pointer-events: none; z-index: 3; }
@@ -446,8 +446,8 @@ h1, h2, h3, h4 { color: var(--ink); line-height: 1.35; margin: 0 0 .5em; }
 .bq-opts button:disabled { cursor: default; }
 .bq-opts button.ok { background: var(--leaf); border-color: var(--leaf); color: #fff; box-shadow: 0 4px 0 #8c9a37; }
 .bq-opts button.ok em { background: #fff; color: #6f8f3e; }
-.bq-opts button.ng { background: #ebe7f1; border-color: #ebe7f1; color: #9a94a8; box-shadow: none; animation: bq-shake .4s; }
-.bq-opts button.ng em { background: #c9c3d6; }
+.bq-opts button.ng { background: #cf5f5f; border-color: #cf5f5f; color: #fff; box-shadow: 0 4px 0 #a84747; animation: bq-shake .4s; }
+.bq-opts button.ng em { background: #fff; color: #b84c4c; }
 .bq-opts button.dim { opacity: .45; box-shadow: none; }
 .bq-acts { min-height: 54px; text-align: right; }
 .bq-acts .btn { border: 0; cursor: pointer; font-size: 18px; }
