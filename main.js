@@ -47,7 +47,7 @@ if (intro) {
 }
 
 // 主視覺圓框照片輪播（4 秒換一張，淡入淡出）
-document.querySelectorAll(".hero-photo, .shop-photo").forEach(frame => {
+document.querySelectorAll(".hero-photo, .shop-photo, .about-slides").forEach(frame => {
   const imgs = frame.querySelectorAll("img");
   if (imgs.length < 2) return;
   let cur = 0;

@@ -204,7 +204,9 @@ h1, h2, h3, h4 { color: var(--ink); line-height: 1.35; margin: 0 0 .5em; }
 /* about */
 .about-grid { display: grid; grid-template-columns: 1fr 1.1fr; gap: 48px; align-items: center; }
 .about-photo { position: relative; }
-.about-photo > img:first-child { border-radius: var(--radius); box-shadow: var(--shadow); aspect-ratio: 1; object-fit: cover; }
+.about-slides { position: relative; overflow: hidden; border-radius: var(--radius); box-shadow: var(--shadow); aspect-ratio: 1; }
+.about-slides img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 1.2s ease; }
+.about-slides img.on { opacity: 1; }
 .d-branch { width: 34%; right: -10%; bottom: -12%; transform: rotate(18deg); }
 .about-text h3 { font-size: 28px; }
 .facts { list-style: none; padding: 0; margin: 26px 0 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
