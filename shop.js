@@ -2,7 +2,7 @@
 // 訂單送到出貨幫手(niyan_shipping 的 functions/farm.js)，在「HIHI農場訂單」分頁處理。
 // 改價錢、上下架：這裡的 PRODUCTS 和 farm.js 的 PRODUCTS 要一起改，後端會重算金額，對不起來不收單。
 const API = /^(localhost|127\.)/.test(location.hostname) ? "http://127.0.0.1:8799/farm" : "https://niyan-shipping-pages.pages.dev/farm";
-const PICKUP = "取貨地址與時間會在訂單確認時以電話通知。";
+const PICKUP = "商品備好後會打電話通知你，再請到隱倉咖啡取貨：苗栗縣後龍鎮田心路51號（後龍農會內）。取貨時間：週六、日 10:00–17:00，週一、二 12:00–17:00（週三、四、五公休）。";
 const MAX_QTY = 50;
 
 const GROUPS = [
@@ -179,7 +179,7 @@ form.onsubmit = async e => {
 
 /* ---------- 訂單完成／查訂單 ---------- */
 function showOrder(o, contact, fresh) {
-  const next = o.ship === "pickup" ? "就可以到農場取貨" : "就會安排出貨";
+  const next = o.ship === "pickup" ? "就可以取貨" : "就會安排出貨";
   const msg = { "待付款": `請匯款後回報帳號後五碼，對帳完成${next}。`, "待對帳": `已收到後五碼，對帳完成${next}。`, "待出貨": o.pay === "cod" ? "我們會儘快安排出貨，收到貨時再付款。" : "已收到款項，準備出貨中。",
     "待取貨": (o.atm ? "已收到款項。" : "") + PICKUP, "待退款": "訂單已取消，我們會與你聯絡退款。", "已出貨": "商品已經由黑貓宅配寄出，請留意配送電話。", "已取貨": "謝謝你的購買。", "已取消": "這張訂單已取消。" }[o.status];
   $("orderCard").innerHTML = `<div class="sh-box sh-orow">
