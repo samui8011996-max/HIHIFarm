@@ -42,7 +42,10 @@ let cart = {};
 for (const [sku, n] of Object.entries(store.get("hihi-cart") || {}))
   if (Object.hasOwn(ALL, sku) && Number.isInteger(n) && n > 0) cart[sku] = Math.min(n, MAX_QTY);
 const lines = () => Object.keys(ALL).filter(s => cart[s]).map(s => ({ ...ALL[s], qty: cart[s] }));
-const payNow = () => document.querySelector('[name="pay"]:checked').value;
+const picked = n => document.querySelector(`[name="${n}"]:checked`).value;
+const isPickup = () => picked("ship") === "pickup";
+// 取貨 + 付款 → 後端的代號(farm.js 的 PAYS)
+const payCode = () => isPickup() ? (picked("pay") === "atm" ? "pickup_transfer" : "pickup") : (picked("pay") === "atm" ? "transfer" : "cod");
 
 const total = () => lines().reduce((s, p) => s + p.price * p.qty, 0);   // 標價都已含運費
 function setQty(sku, n) {
@@ -62,7 +65,7 @@ function renderCart() {
   $("goCheckout").disabled = !l.length;
 
   $("coItems").innerHTML = l.map(p => `<div class="sh-row i"><span>${p.name} × ${p.qty}</span><span>${money(p.price * p.qty)}</span></div>`).join("");
-  $("coSum").innerHTML = `<div class="sh-row"><span>運費</span><span>${payNow() === "pickup" ? "現場取貨" : "已含運費"}</span></div>
+  $("coSum").innerHTML = `<div class="sh-row"><span>取貨方式</span><span>${isPickup() ? "現場取貨" : "黑貓宅配，已含運費"}</span></div>
     <div class="sh-row t"><span>總金額</span><span>${money(total())}</span></div>`;
   $("submit").disabled = !l.length;
 }
@@ -133,7 +136,9 @@ async function call(body) {
 const showErr = (el, msg) => { el.textContent = msg || ""; el.hidden = !msg; };
 
 function onPay() {
-  const pick = payNow() === "pickup";
+  const pick = isPickup();
+  $("cashName").textContent = pick ? "現場付款" : "貨到付款";
+  $("cashText").textContent = pick ? "取貨時再付現金" : "收到貨再付現金給黑貓";
   $("addrRow").hidden = pick;
   $("whoTitle").textContent = pick ? "取貨人資料" : "收件資料";
   $("pickupInfo").textContent = PICKUP; $("pickupInfo").hidden = !pick;
@@ -142,7 +147,7 @@ function onPay() {
 }
 let token = "";                     // 每張單一個，連按兩次或斷線重送都只會成立一張
 const form = $("form");
-form.querySelectorAll('[name="pay"]').forEach(r => r.onchange = onPay);
+form.querySelectorAll('[name="ship"], [name="pay"]').forEach(r => r.onchange = onPay);
 
 form.onsubmit = async e => {
   e.preventDefault();
@@ -151,7 +156,7 @@ form.onsubmit = async e => {
   const bad = !f.name.trim() ? ["name", "請填寫姓名"]
     : !/^0\d{8,9}$/.test(phone) ? ["phone", "電話號碼不正確，請再確認一次"]
     : !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.trim()) ? ["email", "信箱格式不正確，請再確認一次"]
-    : f.pay !== "pickup" && (f.addr.trim().length < 8 || !/[縣市]/.test(f.addr)) ? ["addr", "請填寫完整地址（含縣市）"] : null;
+    : !isPickup() && (f.addr.trim().length < 8 || !/[縣市]/.test(f.addr)) ? ["addr", "請填寫完整地址（含縣市）"] : null;
   showErr(err);
   if (bad) {                        // 訊息直接跳在沒填好的那一格旁邊
     const el = form.elements[bad[0]];
@@ -162,7 +167,7 @@ form.onsubmit = async e => {
   token ||= Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, "0")).join("");
   $("submit").disabled = true; $("submit").textContent = "送出中…";
   try {
-    const o = await call({ action: "create", token, ...f, phone, items: lines().map(p => ({ sku: p.sku, qty: p.qty })), total: total() });
+    const o = await call({ action: "create", token, ...f, pay: payCode(), phone, items: lines().map(p => ({ sku: p.sku, qty: p.qty })), total: total() });
     cart = {}; token = ""; store.set("hihi-cart", cart); store.set("hihi-last", { no: o.no, contact: phone });
     form.elements.note.value = "";
     location.hash = "order";
@@ -174,8 +179,9 @@ form.onsubmit = async e => {
 
 /* ---------- 訂單完成／查訂單 ---------- */
 function showOrder(o, contact, fresh) {
-  const msg = { "待付款": "請匯款後回報帳號後五碼，對帳完成就會安排出貨。", "待對帳": "已收到後五碼，對帳完成就會安排出貨。", "待出貨": o.pay === "cod" ? "我們會儘快安排出貨，收到貨時再付款。" : "已收到款項，準備出貨中。",
-    "待取貨": PICKUP, "待退款": "訂單已取消，我們會與你聯絡退款。", "已出貨": "商品已經寄出。", "已取貨": "謝謝你的購買。", "已取消": "這張訂單已取消。" }[o.status];
+  const next = o.ship === "pickup" ? "就可以到農場取貨" : "就會安排出貨";
+  const msg = { "待付款": `請匯款後回報帳號後五碼，對帳完成${next}。`, "待對帳": `已收到後五碼，對帳完成${next}。`, "待出貨": o.pay === "cod" ? "我們會儘快安排出貨，收到貨時再付款。" : "已收到款項，準備出貨中。",
+    "待取貨": (o.atm ? "已收到款項。" : "") + PICKUP, "待退款": "訂單已取消，我們會與你聯絡退款。", "已出貨": "商品已經由黑貓宅配寄出，請留意配送電話。", "已取貨": "謝謝你的購買。", "已取消": "這張訂單已取消。" }[o.status];
   $("orderCard").innerHTML = `<div class="sh-box sh-orow">
     <h1 class="sh-h">${fresh ? "訂單已送出，謝謝你！" : "訂單內容"}</h1>
     <p class="sh-no">訂單編號 <b>${esc(o.no)}</b></p>
@@ -191,14 +197,14 @@ function showOrder(o, contact, fresh) {
       <div class="r"><input id="last5" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="12345" value="${esc(o.last5)}"><button class="btn btn-main">送出</button></div>
       <p id="last5Err" class="sh-err" role="alert" hidden></p></form>
       ${o.last5 ? "" : `<div class="sh-later"><b>還沒匯款？可以先關掉這個視窗</b>之後回到「線上商店」點「查訂單」，輸入訂單編號 ${esc(o.no)} 和電話（或信箱），就能再看到匯款帳號、補填後五碼。</div>`}` : ""}
-    <div class="sh-oi">${o.items.map(i => `<div class="sh-row"><span>${esc(i.name)} × ${i.qty}</span><span>${money(i.price * i.qty)}</span></div>`).join("")}
-      <div class="sh-row t"><span>總金額（${esc(o.payName)}）</span><span>${money(o.total)}</span></div></div>
+    <div class="sh-oi"><div class="sh-row"><span>取貨方式</span><span>${esc(o.shipName)}</span></div><div class="sh-row"><span>付款方式</span><span>${esc(o.payName)}</span></div>${o.items.map(i => `<div class="sh-row"><span>${esc(i.name)} × ${i.qty}</span><span>${money(i.price * i.qty)}</span></div>`).join("")}
+      <div class="sh-row t"><span>總金額</span><span>${money(o.total)}</span></div></div>
     ${o.canCancel ? '<button type="button" class="sh-cancel" id="cancelBtn">取消這張訂單</button><p id="cancelErr" class="sh-err" role="alert" hidden></p>' : ""}
   </div>`;
   $("findForm").hidden = true;
   scrollTo({ top: 0, behavior: "instant" });
   if (o.canCancel) $("cancelBtn").onclick = async e => {
-    const tip = o.pay !== "transfer" ? "" : o.status === "待付款" ? "\n\n如果你已經匯款，請先填寫後五碼再取消，我們才知道要退款給你。" : "\n\n取消後我們會與你聯絡退款。";
+    const tip = !o.atm ? "" : o.status === "待付款" ? "\n\n如果你已經匯款，請先填寫後五碼再取消，我們才知道要退款給你。" : "\n\n取消後我們會與你聯絡退款。";
     if (!confirm(`確定要取消訂單 ${o.no} 嗎？取消後不能恢復。${tip}`)) return;
     e.target.disabled = true;
     try { showOrder(await call({ action: "cancel", no: o.no, contact }), contact); }

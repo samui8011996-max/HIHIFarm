@@ -81,6 +81,7 @@
 .sh-pays input { position: absolute; opacity: 0; }
 .sh-pays span { display: block; padding: 12px 18px 12px 50px; border: 2px solid #ddd8e5; border-radius: 16px; font-size: 15px; line-height: 1.6; position: relative; }
 .sh-pays b { display: block; font-size: 18px; color: var(--ink); }
+.sh-pays i { font-style: normal; }
 .sh-pays span::before { content: ""; position: absolute; left: 17px; top: 50%; width: 20px; height: 20px; translate: 0 -50%; border: 2px solid #a9a2ba; border-radius: 50%; }
 .sh-pays input:checked + span { border-color: var(--baby); background: #f7f5fa; }
 .sh-pays input:checked + span::before { border: 6px solid var(--baby); }

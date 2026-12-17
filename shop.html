@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="shop.css?v=1217e">
+<link rel="stylesheet" href="shop.css?v=1217g">
 </head>
 <body class="pk shop">
 
@@ -60,13 +60,19 @@
       <h1>結帳</h1>
       <form id="form" class="sh-co" novalidate>
         <div class="sh-box">
-          <h2>付款方式</h2>
+          <h2>取貨方式</h2>
           <div class="sh-pays">
-            <label><input type="radio" name="pay" value="transfer" checked><span><b>銀行轉帳</b>宅配到府，匯款後回報後五碼</span></label>
-            <label><input type="radio" name="pay" value="cod"><span><b>貨到付款</b>宅配到府，收到貨再付現金</span></label>
-            <label><input type="radio" name="pay" value="pickup"><span><b>現場取貨付款</b>到農場取貨，現場付款</span></label>
+            <label><input type="radio" name="ship" value="home" checked><span><b>黑貓宅配</b>寄到你指定的地址，已含運費</span></label>
+            <label><input type="radio" name="ship" value="pickup"><span><b>現場取貨</b>到農場取貨</span></label>
           </div>
           <p id="pickupInfo" class="sh-note" hidden></p>
+        </div>
+        <div class="sh-box">
+          <h2>付款方式</h2>
+          <div class="sh-pays">
+            <label><input type="radio" name="pay" value="atm" checked><span><b>ATM 轉帳</b>轉帳後回報帳號後五碼</span></label>
+            <label><input type="radio" name="pay" value="cash"><span><b id="cashName"></b><i id="cashText"></i></span></label>
+          </div>
         </div>
         <div class="sh-box">
           <h2 id="whoTitle">收件資料</h2>
@@ -134,6 +140,6 @@
 </footer>
 
 <script src="main.js"></script>
-<script src="shop.js?v=1217e"></script>
+<script src="shop.js?v=1217g"></script>
 </body>
 </html>
