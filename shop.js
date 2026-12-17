@@ -27,7 +27,8 @@ const GROUPS = [
     { sku: "HH-BL-06", opt: "大果 18mm 禮盒 6 盒", name: "台灣藍莓大果 18mm 禮盒組", sub: "125g × 6 盒", price: 1440, img: "gift", info: "blueberry" },
   ] },
   { id: "goods", name: "藍莓好物", text: "", items: [
-    { sku: "HH-POP-02", name: "藍莓爆薏仁", dry: true, sub: "24g × 1 包", price: 69, img: "pop", info: "pop" },
+    { sku: "HH-POP-02", opt: "1 包", name: "藍莓爆薏仁", dry: true, sub: "24g × 1 包", price: 69, img: "pop", info: "pop" },
+    { sku: "HH-POP-05", opt: "5 包", name: "藍莓爆薏仁 5 包", dry: true, sub: "24g × 5 包，平均一包 $60", price: 300, was: 345, img: "pop-5", info: "pop" },
   ] },
 ];
 // 商品介紹：數字 = img/desc 圖串張數，文字 = 直接顯示
@@ -76,7 +77,7 @@ function renderCart() {
   $("cvsOpt").hidden = cold();
   if (cold() && isCvs()) { form.querySelector('[name="ship"][value="home"]').checked = true; onPay(); return; }   // 加了水果就不能超商取貨
   document.querySelectorAll(".cartN").forEach(b => b.textContent = l.reduce((s, p) => s + p.qty, 0));
-  $("cartItems").innerHTML = l.map(p => `<div class="sh-line"><img src="img/shop/${p.img}.webp?v=8" alt=""><div class="n">${p.name}</div>${stepper(p.sku, p.qty)}<div class="p">${money(p.price * p.qty)}</div></div>`).join("")
+  $("cartItems").innerHTML = l.map(p => `<div class="sh-line"><img src="img/shop/${p.img}.webp?v=9" alt=""><div class="n">${p.name}</div>${stepper(p.sku, p.qty)}<div class="p">${money(p.price * p.qty)}</div></div>`).join("")
     || '<p class="sh-empty">購物車還是空的，慢慢挑，喜歡的再加進來喔</p>';
   $("cartSum").innerHTML = `<div class="sh-row t"><span>商品金額</span><span>${money(goods())}</span></div>${l.length ? `<p class="sh-note">黑貓${cold() ? "冷藏" : "常溫"}宅配，每張訂單運費 ${money(homeFee())}。<br>${cold() ? "" : `7-11、全家取貨，運費 ${money(CVS_FEE)}。<br>`}現場取貨免運費，結帳時可以選。</p>` : ""}`;
   $("goCheckout").disabled = !l.length;
@@ -93,7 +94,7 @@ function renderCart() {
 /* ---------- 商品列表 ---------- */
 $("products").innerHTML = GROUPS.map(g => `<section id="${g.id}" class="sh-group"><h2>${g.name}</h2>${g.text ? `<p>${g.text}</p>` : ""}<div class="sh-grid">${g.items.map(p => `
   <article class="sh-card">
-    <a class="sh-pic" href="#item/${p.sku}" tabindex="-1" aria-hidden="true"><img src="img/shop/${p.img}.webp?v=8" alt="" width="800" height="800" loading="lazy"></a>
+    <a class="sh-pic" href="#item/${p.sku}" tabindex="-1" aria-hidden="true"><img src="img/shop/${p.img}.webp?v=9" alt="" width="800" height="800" loading="lazy"></a>
     <div class="sh-info"><h3><a href="#item/${p.sku}">${p.name}</a></h3><small>${p.sub}</small>
       <a class="sh-more" href="#item/${p.sku}" aria-label="${p.name} 的商品介紹">商品介紹</a>
       <div class="sh-price">${money(p.price)}${p.was ? `<s>${money(p.was)}</s>` : ""}<i>${feeTag(p)}</i></div>
@@ -107,7 +108,7 @@ function showItem(p) {
   const price = `<div class="sh-price">${money(p.price)}${p.was ? `<s>${money(p.was)}</s>` : ""}<i>${feeTag(p)}</i></div>`;
   const buy = `<div class="sh-buy">${stepper("", 1)}<button type="button" class="sh-add" data-add="${p.sku}">加入購物車</button></div>`;
   $("item").innerHTML = `<div class="sh-item">
-    <img class="sh-big" src="img/shop/${p.img}.webp?v=8" alt="${p.name}" width="800" height="800">
+    <img class="sh-big" src="img/shop/${p.img}.webp?v=9" alt="${p.name}" width="800" height="800">
     <div class="sh-itext">
       <h1>${p.name}</h1>
       <p class="sub">${p.sub}</p>
