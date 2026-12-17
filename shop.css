@@ -99,9 +99,6 @@
 .sh-no { margin: 0 0 4px; font-size: 16px; }
 .sh-no b { font-size: 27px; letter-spacing: .06em; color: var(--deep); }
 .sh-state { display: inline-block; padding: 3px 14px; border-radius: 99px; background: var(--leaf-soft); color: #46500f; font-weight: 700; font-size: 15px; }
-.sh-stline { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-.sh-refresh { min-height: 40px; padding: 4px 16px; border: 2px solid var(--baby); border-radius: 99px; background: #fff; color: var(--baby); font: inherit; font-size: 15px; font-weight: 500; cursor: pointer; }
-.sh-refresh:disabled { opacity: .6; }
 .sh-bank { margin: 20px 0; padding: 18px 20px; border-radius: 16px; background: var(--paper); }
 .sh-bank dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 18px; margin: 0; }
 .sh-bank dt { font-size: 15px; }
