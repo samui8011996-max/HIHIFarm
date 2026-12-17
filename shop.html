@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="shop.css?v=1217d">
+<link rel="stylesheet" href="shop.css?v=1217e">
 </head>
 <body class="pk shop">
 
@@ -38,10 +38,15 @@
   <!-- 商品 -->
   <section id="v-list" class="sh-view">
     <div class="wrap">
+      <a class="sh-lookup" href="#order">查訂單／補填匯款</a>
+      <button id="cartBtn" class="sh-cartbtn" type="button" aria-label="打開購物車">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.5l2.2 11h10.6l2-8H6.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9" cy="19" r="1.7" fill="currentColor"/><circle cx="17" cy="19" r="1.7" fill="currentColor"/></svg>
+        購物車<b id="cartN">0</b>
+      </button>
       <div class="sh-head">
         <h1>線上選購</h1>
         <p>苗栗後龍自己種，農場直接寄給你。標價都已含運費，限寄同一地址。</p>
-        <div class="sh-jump"><a href="#tomato">陽光小番茄</a><a href="#blueberry">台灣藍莓</a><a href="#goods">藍莓好物</a><a class="sh-jump-o" href="#order">查訂單／補填匯款</a></div>
+        <div class="sh-jump"><a href="#tomato">陽光小番茄</a><a href="#blueberry">台灣藍莓</a><a href="#goods">藍莓好物</a></div>
       </div>
       <div id="products"></div>
       <p class="sh-find">已經下單了？<a href="#order">查訂單、回報後五碼、取消訂單</a></p>
@@ -101,11 +106,6 @@
   </section>
 </main>
 
-<button id="cartBtn" class="sh-cartbtn" type="button" aria-label="打開購物車">
-  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.5l2.2 11h10.6l2-8H6.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9" cy="19" r="1.7" fill="currentColor"/><circle cx="17" cy="19" r="1.7" fill="currentColor"/></svg>
-  購物車<b id="cartN">0</b>
-</button>
-
 <dialog id="cart" class="sh-cart" aria-label="購物車">
   <div class="sh-cart-in">
     <div class="sh-dh"><h2>購物車</h2><button type="button" class="sh-x" data-close aria-label="關閉">×</button></div>
@@ -134,6 +134,6 @@
 </footer>
 
 <script src="main.js"></script>
-<script src="shop.js?v=1217d"></script>
+<script src="shop.js?v=1217e"></script>
 </body>
 </html>

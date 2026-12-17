@@ -35,7 +35,11 @@
 .sh-add.ok { background: #66731c; }
 .sh-find { margin: 46px 0 0; text-align: center; }
 
-.sh-cartbtn { position: fixed; right: 24px; bottom: 24px; z-index: 40; display: flex; align-items: center; gap: 8px; padding: 12px 18px; border: 0; border-radius: 99px; background: var(--deep); color: #fff; font-family: "Huninn", "Noto Sans TC", sans-serif; font-size: 18px; box-shadow: 0 8px 24px rgba(64, 56, 95, .35); cursor: pointer; }
+/* 右上角：查訂單在上、購物車在下。往下捲時購物車會黏在選單下面，查訂單留在原位 */
+.sh-lookup { display: block; box-sizing: border-box; width: 168px; height: 42px; margin: 0 0 10px auto; text-align: center; border-radius: 99px; background: var(--leaf-soft); color: var(--ink); font-size: 16px; font-weight: 500; line-height: 42px; text-decoration: none; position: relative; z-index: 2; }
+.sh-lookup:hover { background: #d0d99a; }
+.sh-head { margin-top: -102px; min-height: 102px; }
+.sh-cartbtn { position: sticky; top: 84px; z-index: 40; display: flex; align-items: center; justify-content: center; gap: 8px; width: 168px; height: 50px; margin-left: auto; padding: 0; border: 0; border-radius: 99px; background: var(--deep); color: #fff; font-family: "Huninn", "Noto Sans TC", sans-serif; font-size: 18px; box-shadow: 0 8px 24px rgba(64, 56, 95, .35); cursor: pointer; }
 .sh-cartbtn[hidden] { display: none; }
 .sh-cartbtn svg { width: 26px; height: 26px; }
 .sh-cartbtn b { min-width: 28px; padding: 0 7px; border-radius: 99px; background: var(--orange); color: var(--ink); text-align: center; font-family: "Noto Sans TC", sans-serif; }
@@ -111,7 +115,6 @@
 .sh-cancel:disabled { opacity: .5; }
 .sh-later { margin-top: 14px; padding: 14px 18px; border-radius: 16px; background: var(--leaf-soft); color: var(--ink); font-size: 16px; line-height: 1.75; }
 .sh-later b { display: block; font-size: 17px; }
-.sh-jump .sh-jump-o { background: var(--leaf-soft); }
 .sh-oi { margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--paper-2); }
 .sh-orow { margin-bottom: 20px; }
 
@@ -128,5 +131,5 @@
   .sh-buy .sh-qty button { width: 44px; }
   .sh-add { flex: none; }
   .sh-box { padding: 20px 18px 22px; }
-  .sh-cartbtn { right: 16px; bottom: 16px; }
+  .sh-head p { max-width: calc(100% - 180px); font-size: 15px; line-height: 1.7; }
 }
