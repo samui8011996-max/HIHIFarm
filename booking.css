@@ -1,0 +1,44 @@
+/* 採果預約頁 booking.html（表單樣式沿用 shop.css） */
+.bk { max-width: 820px; }
+.bk-head { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-bottom: 28px; }
+.bk-head h1 { margin: 0 0 8px; font-size: clamp(32px, 5vw, 46px); }
+.bk-head p { margin: 0; }
+.bk-head img { width: clamp(90px, 18vw, 170px); flex: none; }
+.bk-months { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 18px; }
+.bk-months button { padding: 10px 4px; border: 2px solid #ddd8e5; border-radius: 99px; background: #fff; color: var(--ink); font: inherit; font-weight: 500; cursor: pointer; }
+.bk-months button[aria-pressed="true"] { border-color: var(--baby); background: var(--baby); color: #fff; }
+.bk-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; text-align: center; }
+.bk-grid > span { padding: 4px 0; font-size: 15px; }
+.bk-day { min-width: 0; min-height: 66px; padding: 6px 0; border: 2px solid #ddd8e5; border-radius: 14px; background: #fff; color: var(--ink); font: inherit; line-height: 1.4; cursor: pointer; }
+.bk-day b { display: block; font-size: 19px; }
+.bk-day small { display: block; font-size: 13px; white-space: nowrap; }
+.bk-day i { font-style: normal; }
+.bk-day.off { background: #fdf1e6; border-color: #f3cfae; }
+.bk-day:not(:disabled):hover { border-color: var(--baby); }
+.bk-day:disabled { border-color: transparent; background: #eceaf0; color: #6f6b79; cursor: default; }
+.bk-day[aria-pressed="true"] { border-color: var(--baby); background: var(--baby); color: #fff; }
+.bk button:focus-visible, .bk select:focus-visible { outline: 3px solid var(--leaf); outline-offset: 2px; }
+.bk-key { display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 14px 0 0; font-size: 15px; }
+.bk-key span::before { content: ""; display: inline-block; width: 15px; height: 15px; margin-right: 7px; border-radius: 5px; vertical-align: -2px; }
+.bk-key .off::before { background: #fdf1e6; border: 2px solid #f3cfae; }
+.bk-key .full::before { background: #dcd9e3; }
+.bk-picked { margin: 0 0 14px; padding: 12px 18px; border-radius: 14px; background: var(--paper); color: var(--ink); font-size: 18px; font-weight: 700; }
+.bk-slot, .bk-two { grid-template-columns: 1fr 1fr; }
+.bk-two { display: grid; gap: 12px; margin-top: 16px; }
+.bk-two .sh-f { margin: 0; }
+.bk select { width: 100%; padding: 11px 14px; border: 1.5px solid #cfc9da; border-radius: 12px; background: #fff; color: var(--ink); font: inherit; line-height: 1.5; }
+.bk-max { margin: 6px 0 16px; }
+.bk-done { border: 3px solid var(--leaf); }
+.bk-done:focus { outline: none; }
+.bk-item { padding: 14px 0; border-top: 1px solid var(--paper-2); }
+.bk-item b { display: block; color: var(--ink); font-size: 20px; }
+.bk-item p { margin: 2px 0 0; font-size: 16px; }
+.bk-item button { margin-top: 10px; padding: 8px 20px; border: 2px solid var(--baby); border-radius: 99px; background: #fff; color: var(--baby); font: inherit; font-size: 16px; cursor: pointer; }
+@media (max-width: 600px) {
+  .bk .sh-co .sh-box { padding-left: 14px; padding-right: 14px; }
+  .bk-grid { gap: 4px; }
+  .bk-day { min-height: 60px; border-radius: 11px; }
+  .bk-day b { font-size: 17px; }
+  .bk-day small { font-size: 13px; }
+  .bk-day i { display: none; }
+}

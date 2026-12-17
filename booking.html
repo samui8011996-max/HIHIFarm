@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>藍莓採果樂 線上預約｜HIHI 農場</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="HIHI 農場藍莓採果樂線上預約，苗栗後龍。">
+<link rel="icon" type="image/png" sizes="192x192" href="img/favicon.png">
+<link rel="apple-touch-icon" href="img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="shop.css?v=1217v">
+<link rel="stylesheet" href="booking.css?v=1">
+</head>
+<body class="pk shop">
+
+<header class="site-header">
+  <div class="wrap header-in">
+    <a class="brand" href="./" aria-label="HIHI 農場 首頁">
+      <img class="brand-logo" src="img/logo-web.svg" alt="HIHI 農場" width="169" height="52">
+    </a>
+    <button class="nav-toggle" aria-label="開啟選單" aria-expanded="false" aria-controls="nav"><span></span><span></span><span></span></button>
+    <nav id="nav" class="nav">
+      <a href="./#news">最新消息</a>
+      <a href="./#about">農場介紹</a>
+      <a href="picking.html" aria-current="page">採果樂</a>
+      <a href="./#fresh">鮮果選購</a>
+      <a href="./#goods">藍莓好物</a>
+      <a href="./#school">藍莓小學堂</a>
+      <a class="nav-shop" href="shop.html">線上商店</a>
+      <a class="nav-fb" href="https://www.facebook.com/profile.php?id=61574558091981" target="_blank" rel="noopener" aria-label="HIHI 農場 Facebook 粉絲專頁" title="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M24 12.07C24 5.4 18.63 0 12 0S0 5.4 0 12.07c0 6.03 4.39 11.02 10.13 11.93v-8.44H7.08v-3.49h3.05V9.41c0-3.02 1.79-4.69 4.53-4.69 1.31 0 2.68.24 2.68.24v2.97h-1.51c-1.49 0-1.96.93-1.96 1.89v2.25h3.33l-.53 3.49h-2.8V24C19.61 23.09 24 18.1 24 12.07z"/></svg></a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <section class="sh-view">
+    <div class="wrap bk">
+      <div class="bk-head">
+        <div>
+          <p class="eyebrow">藍莓採果樂</p>
+          <h1>線上預約採果</h1>
+          <p>選好日期、留下聯絡方式，就完成預約囉！</p>
+          <ul class="sh-facts"><li>每天開放名額：平日 <b id="nWeek">5</b> 組、假日 <b id="nOff">10</b> 組</li><li>沒有預約，或當天已額滿，歡迎到現場排隊</li><li>包團不開放入園採果</li></ul>
+        </div>
+        <img src="img/baby/wave.svg" alt="" aria-hidden="true">
+      </div>
+
+      <div id="done" class="sh-box bk-done" tabindex="-1" hidden></div>
+
+      <form id="form" class="sh-co" novalidate>
+        <div class="sh-box">
+          <h2>1. 選擇日期</h2>
+          <div id="months" class="bk-months" role="group" aria-label="月份"></div>
+          <div id="cal"><p class="sh-note">名額載入中…</p></div>
+          <p class="bk-key"><span class="off">假日</span><span class="full">額滿，可現場排隊</span></p>
+        </div>
+        <div class="sh-box">
+          <h2>2. 填寫資料</h2>
+          <p id="picked" class="bk-picked" aria-live="polite">請先在上面選擇日期</p>
+          <div class="sh-pays bk-slot" role="radiogroup" aria-label="預計抵達時間">
+            <label><input type="radio" name="slot" value="上午" checked><span><b>上午到</b></span></label>
+            <label><input type="radio" name="slot" value="下午"><span><b>下午到</b></span></label>
+          </div>
+          <div class="bk-two">
+            <label class="sh-f"><span>大人</span><select name="adults"></select></label>
+            <label class="sh-f"><span>小孩</span><select name="kids"></select></label>
+          </div>
+          <p class="sh-note bk-max">每組最多 <b id="nMax">10</b> 人</p>
+          <label class="sh-f"><span>姓名</span><input name="name" autocomplete="name" maxlength="30"></label>
+          <label class="sh-f"><span>電話</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="例：0912345678"></label>
+          <label class="sh-f"><span>備註（可不填）</span><textarea name="note" rows="2" maxlength="200" placeholder="有想提醒我們的事，歡迎寫在這裡"></textarea></label>
+          <input class="sh-hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <div class="sh-tips">
+            <h3>出發前，想請您留意</h3>
+            <dl>
+              <dt>天候與果況</dt><dd>採果依天氣和果實成熟度開放，若需要調整，我們會打電話與您聯絡。</dd>
+              <dt>穿著與隨身物品</dt><dd>請穿方便走動的包鞋，並準備飲用水、防曬和防蚊用品。</dd>
+              <dt>費用</dt><dd>入園費與採果計價，以農場公告為準。</dd>
+              <dt>不能來了嗎</dt><dd>麻煩您在下方取消預約，把名額留給其他朋友。</dd>
+              <dt>個人資料</dt><dd>送出預約，代表您同意我們用以上資料處理這筆預約。<a href="policy.html" target="_blank">隱私政策</a></dd>
+            </dl>
+          </div>
+          <p id="err" class="sh-err" role="alert" hidden></p>
+          <button id="submit" class="btn btn-main sh-wide" type="submit">送出預約</button>
+        </div>
+      </form>
+
+      <form id="find" class="sh-box" novalidate>
+        <h2>查詢或取消預約</h2>
+        <label class="sh-f"><span>預約時填的電話</span><input name="phone" type="tel" inputmode="tel" autocomplete="off" maxlength="20"></label>
+        <p id="findErr" class="sh-err" role="alert" hidden></p>
+        <div id="found"></div>
+        <button class="btn btn-main sh-wide" type="submit">查詢</button>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <svg class="footer-hills" viewBox="0 0 1440 280" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path fill="#dfe5b9" d="M0 130C110 88 230 100 360 190L420 280H0Z"/><path fill="#d3dba6" d="M800 210C930 110 1040 78 1160 96C1290 116 1370 100 1440 70V280H800Z"/><path fill="#bfccab" d="M0 222C150 218 240 92 430 92C610 92 690 176 860 186C1020 196 1130 124 1270 124C1350 124 1400 150 1440 168V280H0Z"/><g class="hill-d"><ellipse cx="400" cy="150" rx="38" ry="7.0" fill="#8ba070" opacity=".55"/><image href="img/tree.webp" x="336" y="22.1" width="128" height="129.9"/><ellipse cx="1250" cy="166" rx="38" ry="7.0" fill="#8ba070" opacity=".55"/><image href="img/tree.webp" x="1186" y="38.1" width="128" height="129.9"/><ellipse cx="830" cy="224" rx="37" ry="6.7" fill="#8ba070" opacity=".55"/><image href="img/tree.webp" x="769" y="102.2" width="122" height="123.8"/></g><g class="hill-m"><ellipse cx="540" cy="194" rx="30" ry="5.5" fill="#8ba070" opacity=".55"/><image href="img/tree.webp" x="490" y="94.6" width="100" height="101.4"/><ellipse cx="880" cy="214" rx="32" ry="5.9" fill="#8ba070" opacity=".55"/><image href="img/tree.webp" x="826" y="106.4" width="108" height="109.6"/><ellipse cx="700" cy="230" rx="34" ry="6.2" fill="#8ba070" opacity=".55"/><image href="img/tree.webp" x="644" y="118.4" width="112" height="113.6"/></g></svg>
+  <div class="wrap footer-in">
+    <div class="brand"><img src="img/favicon.png" alt="" width="44" height="44"><span>HIHI 農場</span></div>
+    <nav class="footer-nav">
+      <a href="about.html">關於我們</a>
+      <a href="returns.html">退換貨政策</a>
+      <a href="policy.html">服務條款及隱私政策</a>
+      <a href="#find">查詢預約</a>
+    </nav>
+    <p class="copy">© <span id="year"></span> HIHI 農場</p>
+  </div>
+</footer>
+
+<script src="main.js"></script>
+<script src="booking.js?v=1"></script>
+</body>
+</html>
