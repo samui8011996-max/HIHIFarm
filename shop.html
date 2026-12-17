@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="shop.css?v=1217n">
+<link rel="stylesheet" href="shop.css?v=1217p">
 </head>
 <body class="pk shop">
 
@@ -39,9 +39,9 @@
   <section id="v-list" class="sh-view">
     <div class="wrap">
       <a class="sh-lookup" href="#order">查訂單／補填匯款</a>
-      <button id="cartBtn" class="sh-cartbtn" type="button" aria-label="打開購物車">
+      <button class="sh-cartbtn" type="button" data-cart aria-label="打開購物車">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.5l2.2 11h10.6l2-8H6.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9" cy="19" r="1.7" fill="currentColor"/><circle cx="17" cy="19" r="1.7" fill="currentColor"/></svg>
-        購物車<b id="cartN">0</b>
+        購物車<b class="cartN">0</b>
       </button>
       <div class="sh-head">
         <h1>線上選購</h1>
@@ -51,6 +51,18 @@
       </div>
       <div id="products"></div>
       <p class="sh-find">已經訂購了嗎？歡迎到這裡<a href="#order">查訂單、回報後五碼或取消訂單</a></p>
+    </div>
+  </section>
+
+  <!-- 商品頁：#item/貨號 -->
+  <section id="v-item" class="sh-view" hidden>
+    <div class="wrap">
+      <button class="sh-cartbtn" type="button" data-cart aria-label="打開購物車">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.5l2.2 11h10.6l2-8H6.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9" cy="19" r="1.7" fill="currentColor"/><circle cx="17" cy="19" r="1.7" fill="currentColor"/></svg>
+        購物車<b class="cartN">0</b>
+      </button>
+      <a class="sh-back sh-itemback" href="#">← 回到選購</a>
+      <div id="item"></div>
     </div>
   </section>
 
@@ -128,11 +140,6 @@
   </div>
 </dialog>
 
-<dialog id="detail" class="sh-detail" aria-label="商品介紹">
-  <div class="sh-dh"><h2 id="dName"></h2><button type="button" class="sh-x" data-close aria-label="關閉">×</button></div>
-  <div id="dBody" class="sh-detail-body"></div>
-</dialog>
-
 <footer class="site-footer">
   <svg class="footer-hills" viewBox="0 0 1440 280" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path fill="#dfe5b9" d="M0 130C110 88 230 100 360 190L420 280H0Z"/><path fill="#d3dba6" d="M800 210C930 110 1040 78 1160 96C1290 116 1370 100 1440 70V280H800Z"/><path fill="#bfccab" d="M0 222C150 218 240 92 430 92C610 92 690 176 860 186C1020 196 1130 124 1270 124C1350 124 1400 150 1440 168V280H0Z"/><g class="hill-d"><ellipse cx="400" cy="150" rx="38" ry="7.0" fill="#8ba070" opacity=".55"/><image href="img/tree.webp" x="336" y="22.1" width="128" height="129.9"/><ellipse cx="1250" cy="166" rx="38" ry="7.0" fill="#8ba070" opacity=".55"/><image href="img/tree.webp" x="1186" y="38.1" width="128" height="129.9"/><ellipse cx="830" cy="224" rx="37" ry="6.7" fill="#8ba070" opacity=".55"/><image href="img/tree.webp" x="769" y="102.2" width="122" height="123.8"/></g><g class="hill-m"><ellipse cx="540" cy="194" rx="30" ry="5.5" fill="#8ba070" opacity=".55"/><image href="img/tree.webp" x="490" y="94.6" width="100" height="101.4"/><ellipse cx="880" cy="214" rx="32" ry="5.9" fill="#8ba070" opacity=".55"/><image href="img/tree.webp" x="826" y="106.4" width="108" height="109.6"/><ellipse cx="700" cy="230" rx="34" ry="6.2" fill="#8ba070" opacity=".55"/><image href="img/tree.webp" x="644" y="118.4" width="112" height="113.6"/></g></svg>
   <div class="wrap footer-in">
@@ -148,6 +155,6 @@
 </footer>
 
 <script src="main.js"></script>
-<script src="shop.js?v=1217n"></script>
+<script src="shop.js?v=1217p"></script>
 </body>
 </html>

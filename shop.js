@@ -10,19 +10,20 @@ const PICKUP = `<div class="sh-bank sh-pick"><dl>
   <dt>公休</dt><dd>週三、四、五</dd></dl>
   <p>商品備好後，我們會打電話通知您，再麻煩您過來取貨。</p></div>`;
 const MAX_QTY = 50;
+const PAGE_TITLE = document.title;
 
 const GROUPS = [
   { id: "tomato", name: "陽光小番茄", text: "農場現採的小番茄，每盒約 600 克。", items: [
-    { sku: "HH-TM-01", name: "陽光小番茄 1 盒", sub: "約 600 克", price: 250, img: "tomato-1", info: "tomato" },
-    { sku: "HH-TM-02", name: "陽光小番茄 2 盒", sub: "共約 1.2 公斤", price: 400, img: "tomato-2", info: "tomato" },
-    { sku: "HH-TM-04", name: "陽光小番茄 4 盒", sub: "共約 2.4 公斤", price: 750, img: "tomato-4", info: "tomato" },
-    { sku: "HH-TM-20", name: "陽光小番茄 20 盒", sub: "團購組，共約 12 公斤", price: 3000, img: "tomato-20", info: "tomato" },
+    { sku: "HH-TM-01", opt: "1 盒", name: "陽光小番茄 1 盒", sub: "約 600 克", price: 250, img: "tomato-1", info: "tomato" },
+    { sku: "HH-TM-02", opt: "2 盒", name: "陽光小番茄 2 盒", sub: "共約 1.2 公斤", price: 400, img: "tomato-2", info: "tomato" },
+    { sku: "HH-TM-04", opt: "4 盒", name: "陽光小番茄 4 盒", sub: "共約 2.4 公斤", price: 750, img: "tomato-4", info: "tomato" },
+    { sku: "HH-TM-20", opt: "20 盒（團購組）", name: "陽光小番茄 20 盒", sub: "團購組，共約 12 公斤", price: 3000, img: "tomato-20", info: "tomato" },
   ] },
   { id: "blueberry", name: "台灣藍莓", text: "等藍莓在樹上轉色熟成，我們才採收，每盒 125 克。", items: [
-    { sku: "HH-BB-01", name: "台灣藍莓鮮果", sub: "125g × 1 盒", price: 200, img: "blueberry", info: "blueberry" },
-    { sku: "HH-BB-06", name: "台灣藍莓鮮果 禮盒組", sub: "125g × 6 盒", price: 1200, img: "gift", info: "blueberry" },
-    { sku: "HH-BL-01", name: "台灣藍莓大果 18mm", sub: "125g × 1 盒", price: 240, img: "blueberry-l", info: "blueberry" },
-    { sku: "HH-BL-06", name: "台灣藍莓大果 18mm 禮盒組", sub: "125g × 6 盒", price: 1440, img: "gift", info: "blueberry" },
+    { sku: "HH-BB-01", opt: "鮮果 1 盒", name: "台灣藍莓鮮果", sub: "125g × 1 盒", price: 200, img: "blueberry", info: "blueberry" },
+    { sku: "HH-BB-06", opt: "鮮果禮盒 6 盒", name: "台灣藍莓鮮果 禮盒組", sub: "125g × 6 盒", price: 1200, img: "gift", info: "blueberry" },
+    { sku: "HH-BL-01", opt: "大果 18mm 1 盒", name: "台灣藍莓大果 18mm", sub: "125g × 1 盒", price: 240, img: "blueberry-l", info: "blueberry" },
+    { sku: "HH-BL-06", opt: "大果 18mm 禮盒 6 盒", name: "台灣藍莓大果 18mm 禮盒組", sub: "125g × 6 盒", price: 1440, img: "gift", info: "blueberry" },
   ] },
   { id: "goods", name: "藍莓好物", text: "", items: [
     { sku: "HH-POP-01", name: "藍莓爆薏仁", sub: "罐裝", price: 330, was: 350, img: "pop", info: "pop" },
@@ -64,7 +65,7 @@ const stepper = (sku, n) => `<span class="sh-qty" data-sku="${sku}"><button type
 
 function renderCart() {
   const l = lines();
-  $("cartN").textContent = l.reduce((s, p) => s + p.qty, 0);
+  document.querySelectorAll(".cartN").forEach(b => b.textContent = l.reduce((s, p) => s + p.qty, 0));
   $("cartItems").innerHTML = l.map(p => `<div class="sh-line"><img src="img/shop/${p.img}.webp" alt=""><div class="n">${p.name}</div>${stepper(p.sku, p.qty)}<div class="p">${money(p.price * p.qty)}</div></div>`).join("")
     || '<p class="sh-empty">購物車還是空的，慢慢挑，喜歡的再加進來喔</p>';
   $("cartSum").innerHTML = `<div class="sh-row t"><span>總金額（含運費）</span><span>${money(total())}</span></div>`;
@@ -79,13 +80,37 @@ function renderCart() {
 /* ---------- 商品列表 ---------- */
 $("products").innerHTML = GROUPS.map(g => `<section id="${g.id}" class="sh-group"><h2>${g.name}</h2>${g.text ? `<p>${g.text}</p>` : ""}<div class="sh-grid">${g.items.map(p => `
   <article class="sh-card">
-    <button type="button" class="sh-pic" data-info="${p.sku}" aria-label="看 ${p.name} 的介紹"><img src="img/shop/${p.img}.webp" alt="${p.name}" width="800" height="800" loading="lazy"></button>
-    <div class="sh-info"><h3>${p.name}</h3><small>${p.sub}</small>
-      <button type="button" class="sh-more" data-info="${p.sku}">商品介紹</button>
+    <a class="sh-pic" href="#item/${p.sku}" tabindex="-1" aria-hidden="true"><img src="img/shop/${p.img}.webp" alt="" width="800" height="800" loading="lazy"></a>
+    <div class="sh-info"><h3><a href="#item/${p.sku}">${p.name}</a></h3><small>${p.sub}</small>
+      <a class="sh-more" href="#item/${p.sku}" aria-label="${p.name} 的商品介紹">商品介紹</a>
       <div class="sh-price">${money(p.price)}${p.was ? `<s>${money(p.was)}</s>` : ""}<i>含運費</i></div>
       <div class="sh-buy">${stepper("", 1)}<button type="button" class="sh-add" data-add="${p.sku}">加入購物車</button></div>
     </div>
   </article>`).join("")}</div></section>`).join("");
+
+/* ---------- 商品頁 ---------- */
+function showItem(p) {
+  const g = GROUPS.find(g => g.items.includes(p)), d = INFO[p.info];
+  const price = `<div class="sh-price">${money(p.price)}${p.was ? `<s>${money(p.was)}</s>` : ""}<i>含運費</i></div>`;
+  const buy = `<div class="sh-buy">${stepper("", 1)}<button type="button" class="sh-add" data-add="${p.sku}">加入購物車</button></div>`;
+  $("item").innerHTML = `<div class="sh-item">
+    <img class="sh-big" src="img/shop/${p.img}.webp" alt="${p.name}" width="800" height="800">
+    <div class="sh-itext">
+      <h1>${p.name}</h1>
+      <p class="sub">${p.sub}</p>
+      ${price}
+      ${g.items.length > 1 ? `<h2>選擇規格</h2><div class="sh-opts">${g.items.map(x => `<a href="#item/${x.sku}"${x === p ? ' aria-current="true"' : ""}><b>${x.opt}</b>${money(x.price)}</a>`).join("")}</div>` : ""}
+      ${buy}
+      <dl class="sh-how">
+        <dt>取貨</dt><dd>黑貓宅配到府，或到後龍「隱倉咖啡」取貨</dd>
+        <dt>付款</dt><dd>ATM 轉帳、貨到付款，現場取貨也可以現場付款</dd>
+      </dl>
+    </div></div>
+  <section class="sh-desc"><h2>商品介紹</h2>${typeof d === "number"
+    ? `<div class="pics">${Array.from({ length: d }, (_, i) => `<img src="img/desc/${p.info}-${i + 1}.jpg" alt=""${i ? ' loading="lazy"' : ""}>`).join("")}</div>`
+    : `<div class="words">${d}</div>`}
+    <div class="sh-again"><div><b>${p.name}</b>${price}</div>${buy}</div></section>`;
+}
 
 document.addEventListener("click", e => {
   const b = e.target.closest("button");
@@ -99,27 +124,26 @@ document.addEventListener("click", e => {
     setQty(b.dataset.add, (cart[b.dataset.add] || 0) + +out.textContent);
     out.textContent = 1;
     b.textContent = "已加入 ✓"; b.classList.add("ok");
-    $("cartN").animate([{ scale: 1.5 }, { scale: 1 }], 220);
+    document.querySelectorAll(".cartN").forEach(n => n.animate([{ scale: 1.5 }, { scale: 1 }], 220));
     clearTimeout(b.t); b.t = setTimeout(() => { b.textContent = "加入購物車"; b.classList.remove("ok"); }, 500);
-  } else if (b.dataset.info) {
-    const p = ALL[b.dataset.info], d = INFO[p.info];
-    $("dName").textContent = p.name;
-    $("dBody").innerHTML = typeof d === "number"
-      ? Array.from({ length: d }, (_, i) => `<img src="img/desc/${p.info}-${i + 1}.jpg" alt="">`).join("")
-      : `<div>${d}</div>`;
-    $("detail").showModal(); $("dBody").scrollTop = 0;
-  } else if ("close" in b.dataset) b.closest("dialog").close();
+  } else if ("cart" in b.dataset) $("cart").showModal();
+  else if ("close" in b.dataset) b.closest("dialog").close();
 });
 document.querySelectorAll(".shop dialog").forEach(d => d.addEventListener("click", e => { if (e.target === d) d.close(); }));
-$("cartBtn").onclick = () => $("cart").showModal();
 $("goCheckout").onclick = () => { $("cart").close(); location.hash = "checkout"; };
 
-/* ---------- 換頁：# 商品、#checkout 結帳、#order 查訂單 ---------- */
+/* ---------- 換頁：# 商品、#item/貨號 商品頁、#checkout 結帳、#order 查訂單 ---------- */
+let view = "", listY = 0;           // 從商品頁回來時，回到原本看的位置
+document.addEventListener("click", e => { if (view === "list" && e.target.closest('a[href^="#item/"]')) listY = scrollY; }, true);
 function route() {
-  let v = location.hash === "#checkout" ? "checkout" : location.hash === "#order" ? "order" : "list";
+  const sku = location.hash.startsWith("#item/") && location.hash.slice(6), item = sku && Object.hasOwn(ALL, sku) ? ALL[sku] : null;
+  let v = item ? "item" : location.hash === "#checkout" ? "checkout" : location.hash === "#order" ? "order" : "list";
+  const from = view;
+  view = v;
   if (v === "checkout" && !lines().length) v = "list";
-  for (const k of ["list", "checkout", "order"]) $("v-" + k).hidden = k !== v;
-  $("cartBtn").hidden = v !== "list";
+  for (const k of ["list", "item", "checkout", "order"]) $("v-" + k).hidden = k !== v;
+  document.title = item ? `${item.name}｜HIHI 農場` : PAGE_TITLE;
+  if (item) showItem(item); else $("item").innerHTML = "";
   if (v === "order") {
     const last = store.get("hihi-last");
     const f = $("findForm"), no = new URLSearchParams(location.search).get("no");   // 信裡的連結會帶 ?no=
@@ -127,7 +151,9 @@ function route() {
     if (last && !f.contact.value) f.contact.value = last.contact;
   } else { $("orderCard").innerHTML = ""; $("findForm").hidden = false; }
   const g = v === "list" && location.hash.length > 1 && $(location.hash.slice(1));
-  if (g) g.scrollIntoView(); else scrollTo({ top: 0, behavior: "instant" });
+  if (g) g.scrollIntoView();
+  else if (from === "item" && v === "item" && scrollY < 700) return;   // 換規格時畫面不要跳
+  else scrollTo({ top: from === "item" && v === "list" ? listY : 0, behavior: "instant" });
 }
 addEventListener("hashchange", route);
 

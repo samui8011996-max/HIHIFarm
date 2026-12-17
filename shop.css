@@ -66,11 +66,6 @@
 .sh-wide { width: 100%; margin-top: 14px; border: 0; cursor: pointer; text-align: center; }
 .sh-wide:disabled { opacity: .5; cursor: default; transform: none; }
 
-.sh-detail { margin: auto; width: min(720px, 100% - 24px); max-height: 90dvh; border-radius: var(--radius); overflow: hidden; }
-.sh-detail[open] { display: flex; flex-direction: column; }
-.sh-detail-body { overflow-y: auto; background: #fff; }
-.sh-detail-body img { width: 100%; height: auto; }
-.sh-detail-body div { padding: 22px 24px 28px; white-space: pre-line; }
 
 .sh-narrow { max-width: 680px; }
 .sh-back { display: inline-block; padding: 8px 0; text-decoration: none; }
@@ -165,4 +160,45 @@
 @media (max-width: 600px) {
   .sh-facts { display: grid; margin-top: 14px; }
   .sh-last5 label, .sh-bank h2 { font-size: 17px; }
+}
+
+/* 商品頁 */
+.sh-info h3 a { color: inherit; text-decoration: none; }
+.sh-info h3 a:hover { text-decoration: underline; text-underline-offset: 4px; }
+#v-item .sh-cartbtn { margin-bottom: -50px; }
+.sh-itemback { line-height: 34px; }
+.sh-item { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 44px; align-items: start; margin-top: 22px; }
+.sh-big { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: var(--radius); box-shadow: var(--shadow); }
+.sh-itext h1 { margin: 0; font-size: clamp(27px, 3.2vw, 38px); line-height: 1.35; }
+.sh-itext .sub { margin: 4px 0 0; font-size: 17px; }
+.sh-itext .sh-price { margin: 12px 0 0; font-size: 34px; }
+.sh-itext h2 { margin: 22px 0 10px; font-size: 18px; }
+.sh-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.sh-opts a { padding: 11px 16px; border: 2px solid #ddd8e5; border-radius: 14px; background: #fff; color: var(--text); font-size: 15px; line-height: 1.55; text-decoration: none; }
+.sh-opts a:hover { border-color: var(--baby); }
+.sh-opts a[aria-current] { border-color: var(--baby); background: #f7f5fa; box-shadow: inset 0 0 0 1px var(--baby); }
+.sh-opts b { display: block; font-size: 16px; color: var(--ink); }
+.sh-itext .sh-buy { margin-top: 24px; }
+.sh-itext .sh-qty button, .sh-again .sh-qty button { width: 46px; height: 50px; }
+.sh-itext .sh-add, .sh-again .sh-add { min-height: 52px; font-size: 18px; }
+.sh-how { display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; margin: 26px 0 0; padding-top: 20px; border-top: 1px solid #ddd8cb; font-size: 16px; line-height: 1.7; }
+.sh-how dt { font-weight: 700; color: var(--ink); }
+.sh-how dd { margin: 0; }
+.sh-desc { max-width: 760px; margin: 60px auto 0; }
+.sh-desc > h2 { margin-bottom: 16px; font-size: 26px; text-align: center; }
+.sh-desc .pics { overflow: hidden; border-radius: var(--radius); box-shadow: var(--shadow); }
+.sh-desc .pics img { display: block; width: 100%; height: auto; }
+.sh-desc .words { padding: 26px 28px; border-radius: var(--radius); background: #fff; white-space: pre-line; box-shadow: var(--shadow); }
+.sh-again { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 24px; margin-top: 24px; padding: 20px 24px; border-radius: var(--radius); background: #fff; box-shadow: var(--shadow); }
+.sh-again > div:first-child b { font-size: 18px; color: var(--ink); }
+.sh-again .sh-price { margin: 0; padding: 0; }
+.sh-again .sh-add { padding: 0 28px; }
+@media (max-width: 760px) {
+  .sh-item { grid-template-columns: 1fr; gap: 22px; }
+  .sh-itext .sh-buy, .sh-again .sh-buy { flex-direction: row; width: 100%; }
+  .sh-itext .sh-add, .sh-again .sh-add { flex: 1; padding: 0 8px; }
+  .sh-price i { display: inline; margin-left: 8px; }
+  .sh-info .sh-price i { display: block; margin: 0; }
+  .sh-opts a { padding: 10px 12px; }
+  .sh-desc { margin-top: 44px; }
 }
