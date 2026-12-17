@@ -121,7 +121,7 @@ function showItem(p) {
       </dl>
     </div></div>
   <section class="sh-desc"><h2>商品介紹</h2>${typeof d === "number"
-    ? `<div class="pics">${Array.from({ length: d }, (_, i) => `<img src="img/desc/${p.info}-${i + 1}.jpg?v=2" alt=""${i ? ' loading="lazy"' : ""}>`).join("")}</div>`
+    ? `<div class="pics">${Array.from({ length: d }, (_, i) => `<img src="img/desc/${p.info}-${i + 1}.jpg?v=3" alt=""${i ? ' loading="lazy"' : ""}>`).join("")}</div>`
     : `<div class="words">${d}</div>`}
     <div class="sh-again"><div><b>${p.name}</b>${price}</div>${buy}</div></section>`;
 }
