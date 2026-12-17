@@ -202,3 +202,9 @@
   .sh-opts a { padding: 10px 12px; }
   .sh-desc { margin-top: 44px; }
 }
+
+/* 超商取貨：選 7-11／全家、填門市 */
+.sh-cvs { margin-top: 18px; }
+.sh-cvs .sh-pays { grid-template-columns: 1fr 1fr; }
+.sh-cvs .sh-copy { display: inline-block; margin: 14px 0 16px; text-decoration: none; }
+.sh-f small { display: block; margin-top: 4px; font-size: 14px; line-height: 1.6; }

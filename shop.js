@@ -10,7 +10,7 @@ const PICKUP = `<div class="sh-bank sh-pick"><dl>
   <dt>公休</dt><dd>週三、四、五</dd></dl>
   <p>商品備好後，我們會打電話通知您，再麻煩您過來取貨。</p></div>`;
 const MAX_QTY = 50;
-const COLD_FEE = 200, DRY_FEE = 80;  // 黑貓運費（冷藏／常溫），每張宅配訂單加一次；farm.js 也有一份，兩邊一起改
+const COLD_FEE = 200, DRY_FEE = 80, CVS_FEE = 60;  // 運費（黑貓冷藏／黑貓常溫／超商），每張訂單加一次；farm.js 也有一份，兩邊一起改
 const PAGE_TITLE = document.title;
 
 const GROUPS = [
@@ -46,6 +46,7 @@ const store = {
 };
 
 /* ---------- 購物車 ---------- */
+const form = $("form");
 let cart = {};
 for (const [sku, n] of Object.entries(store.get("hihi-cart") || {}))
   if (Object.hasOwn(ALL, sku) && Number.isInteger(n) && n > 0) cart[sku] = Math.min(n, MAX_QTY);
@@ -53,12 +54,13 @@ const lines = () => Object.keys(ALL).filter(s => cart[s]).map(s => ({ ...ALL[s],
 const picked = n => document.querySelector(`[name="${n}"]:checked`).value;
 const isPickup = () => picked("ship") === "pickup";
 // 取貨 + 付款 → 後端的代號(farm.js 的 PAYS)
-const payCode = () => isPickup() ? (picked("pay") === "atm" ? "pickup_transfer" : "pickup") : (picked("pay") === "atm" ? "transfer" : "cod");
+const isCvs = () => picked("ship") === "cvs";  // 超商取貨：只有常溫商品能選、只能先轉帳
+const payCode = () => isCvs() ? "cvs_transfer" : isPickup() ? (picked("pay") === "atm" ? "pickup_transfer" : "pickup") : (picked("pay") === "atm" ? "transfer" : "cod");
 
 const goods = () => lines().reduce((s, p) => s + p.price * p.qty, 0);
 const cold = () => lines().some(p => !p.dry);      // dry = 常溫商品；有水果就整箱走冷藏
-const homeFee = () => cold() ? COLD_FEE : DRY_FEE, feeName = () => cold() ? "冷藏運費" : "常溫運費";
-const fee = () => !isPickup() && lines().length ? homeFee() : 0;
+const homeFee = () => cold() ? COLD_FEE : DRY_FEE, feeName = () => isCvs() ? "超商運費" : cold() ? "冷藏運費" : "常溫運費";
+const fee = () => isPickup() || !lines().length ? 0 : isCvs() ? CVS_FEE : homeFee();
 const total = () => goods() + fee();
 const feeTag = p => p.dry ? "常溫運費另計" : "冷藏運費另計";
 function setQty(sku, n) {
@@ -71,17 +73,20 @@ const stepper = (sku, n) => `<span class="sh-qty" data-sku="${sku}"><button type
 
 function renderCart() {
   const l = lines();
+  $("cvsOpt").hidden = cold();
+  if (cold() && isCvs()) { form.querySelector('[name="ship"][value="home"]').checked = true; onPay(); return; }   // 加了水果就不能超商取貨
   document.querySelectorAll(".cartN").forEach(b => b.textContent = l.reduce((s, p) => s + p.qty, 0));
   $("cartItems").innerHTML = l.map(p => `<div class="sh-line"><img src="img/shop/${p.img}.webp?v=6" alt=""><div class="n">${p.name}</div>${stepper(p.sku, p.qty)}<div class="p">${money(p.price * p.qty)}</div></div>`).join("")
     || '<p class="sh-empty">購物車還是空的，慢慢挑，喜歡的再加進來喔</p>';
-  $("cartSum").innerHTML = `<div class="sh-row t"><span>商品金額</span><span>${money(goods())}</span></div>${l.length ? `<p class="sh-note">黑貓${cold() ? "冷藏" : "常溫"}宅配，每張訂單運費 ${money(homeFee())}。<br>現場取貨免運費，結帳時可以選。</p>` : ""}`;
+  $("cartSum").innerHTML = `<div class="sh-row t"><span>商品金額</span><span>${money(goods())}</span></div>${l.length ? `<p class="sh-note">黑貓${cold() ? "冷藏" : "常溫"}宅配，每張訂單運費 ${money(homeFee())}。<br>${cold() ? "" : `7-11、全家取貨，運費 ${money(CVS_FEE)}。<br>`}現場取貨免運費，結帳時可以選。</p>` : ""}`;
   $("goCheckout").disabled = !l.length;
 
   $("coItems").innerHTML = l.map(p => `<div class="sh-row i"><span>${p.name} × ${p.qty}</span><span>${money(p.price * p.qty)}</span></div>`).join("");
-  $("coSum").innerHTML = `<div class="sh-row"><span>取貨方式</span><span>${isPickup() ? "現場取貨" : "黑貓宅配"}</span></div>
+  $("coSum").innerHTML = `<div class="sh-row"><span>取貨方式</span><span>${isPickup() ? "現場取貨" : isCvs() ? form.elements.cvs.value + " 取貨" : "黑貓宅配"}</span></div>
     <div class="sh-row"><span>${fee() ? feeName() : "運費"}</span><span>${fee() ? money(fee()) : "免運費"}</span></div>
     <div class="sh-row t"><span>總金額</span><span>${money(total())}</span></div>`;
   $("homeText").textContent = `${cold() ? "冷藏" : "常溫"}直接寄到您家，運費 ${money(homeFee())}`;
+  $("cvsText").textContent = `7-11 或全家，運費 ${money(CVS_FEE)}，需先轉帳`;
   $("submit").disabled = !l.length;
 }
 
@@ -110,8 +115,8 @@ function showItem(p) {
       ${g.items.length > 1 ? `<h2>選擇規格</h2><div class="sh-opts">${g.items.map(x => `<a href="#item/${x.sku}"${x === p ? ' aria-current="true"' : ""}><b>${x.opt}</b>${money(x.price)}</a>`).join("")}</div>` : ""}
       ${buy}
       <dl class="sh-how">
-        <dt>運費</dt><dd>${p.dry ? `黑貓常溫宅配，每張訂單 ${money(DRY_FEE)}，買多包也只算一次；跟水果一起買，只收冷藏運費 ${money(COLD_FEE)}；現場取貨免運費` : `黑貓冷藏宅配，每張訂單 ${money(COLD_FEE)}，買多盒也只算一次；現場取貨免運費`}</dd>
-        <dt>取貨</dt><dd>黑貓宅配到府，或到後龍「隱倉咖啡」取貨</dd>
+        <dt>運費</dt><dd>${p.dry ? `黑貓常溫宅配 ${money(DRY_FEE)}、超商取貨 ${money(CVS_FEE)}，每張訂單只算一次；跟水果一起買，只收冷藏運費 ${money(COLD_FEE)}；現場取貨免運費` : `黑貓冷藏宅配，每張訂單 ${money(COLD_FEE)}，買多盒也只算一次；現場取貨免運費`}</dd>
+        <dt>取貨</dt><dd>黑貓宅配到府${p.dry ? "、7-11 或全家取貨" : ""}，或到後龍「隱倉咖啡」取貨</dd>
         <dt>付款</dt><dd>ATM 轉帳、貨到付款，現場取貨也可以現場付款</dd>
       </dl>
     </div></div>
@@ -179,18 +184,23 @@ async function call(body) {
 const showErr = (el, msg) => { el.textContent = msg || ""; el.hidden = !msg; };
 
 function onPay() {
-  const pick = isPickup();
+  const pick = isPickup(), cvs = isCvs();
+  $("cashOpt").hidden = cvs;
+  if (cvs) form.querySelector('[name="pay"][value="atm"]').checked = true;
+  $("cvsRow").hidden = !cvs;
+  $("cvsMap").href = CVS_MAP[form.elements.cvs.value]; $("cvsMap").textContent = `查 ${form.elements.cvs.value} 門市和店號 ↗`;
+  $("nameTip").hidden = !cvs;
   $("cashName").textContent = pick ? "現場付款" : "貨到付款";
   $("cashText").textContent = pick ? "取貨時再付現金就可以" : "收到商品時，再付現金給黑貓就可以";
-  $("addrRow").hidden = pick;
-  $("whoTitle").textContent = pick ? "取貨人資料" : "收件資料";
+  $("addrRow").hidden = pick || cvs;
+  $("whoTitle").textContent = pick || cvs ? "取貨人資料" : "收件資料";
   $("pickupInfo").innerHTML = PICKUP; $("pickupInfo").hidden = !pick;
   token = "";
   renderCart();
 }
+const CVS_MAP = { "7-11": "https://emap.pcsc.com.tw/", "全家": "https://www.family.com.tw/Marketing/zh/Map" };
 let token = "";                     // 每張單一個，連按兩次或斷線重送都只會成立一張
-const form = $("form");
-form.querySelectorAll('[name="ship"], [name="pay"]').forEach(r => r.onchange = onPay);
+form.querySelectorAll('[name="ship"], [name="pay"], [name="cvs"]').forEach(r => r.onchange = onPay);
 
 form.onsubmit = async e => {
   e.preventDefault();
@@ -199,7 +209,11 @@ form.onsubmit = async e => {
   const bad = !f.name.trim() ? ["name", "請填寫您的姓名"]
     : !/^0\d{8,9}$/.test(phone) ? ["phone", "電話號碼好像不太對，麻煩您再確認一次"]
     : !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.trim()) ? ["email", "信箱格式好像不太對，麻煩您再確認一次"]
-    : !isPickup() && (f.addr.trim().length < 8 || !/[縣市]/.test(f.addr)) ? ["addr", "麻煩您填寫完整地址（含縣市），我們才能順利寄達"] : null;
+    
+    : isCvs() && !/^09\d{8}$/.test(phone) ? ["phone", "超商到貨會傳簡訊通知，麻煩您填寫手機號碼"]
+    : isCvs() && f.store.trim().length < 2 ? ["store", "麻煩您填寫取貨的門市名稱"]
+    : isCvs() && f.storeNo.trim().length < 4 ? ["storeNo", "麻煩您填寫門市的店號或地址，我們才不會寄錯門市"]
+    : !isPickup() && !isCvs() && (f.addr.trim().length < 8 || !/[縣市]/.test(f.addr)) ? ["addr", "麻煩您填寫完整地址（含縣市），我們才能順利寄達"] : null;
   showErr(err);
   if (bad) {                        // 訊息直接跳在沒填好的那一格旁邊
     const el = form.elements[bad[0]];
@@ -212,7 +226,7 @@ form.onsubmit = async e => {
   try {
     const o = await call({ action: "create", token, ...f, pay: payCode(), phone, items: lines().map(p => ({ sku: p.sku, qty: p.qty })), total: total() });
     cart = {}; token = ""; store.set("hihi-cart", cart); store.set("hihi-last", { no: o.no, contact: phone });
-    form.elements.note.value = "";
+    for (const k of ["note", "store", "storeNo"]) form.elements[k].value = "";
     location.hash = "order";
     showOrder(o, phone, true);
   } catch (x) { showErr(err, x.message); }
@@ -243,17 +257,18 @@ async function findOrders(no, contact) {
   if (list.length > 1) showList(list, contact); else showOrder(list[0], contact);
 }
 
+const CVS_TRACK = { "7-11": "https://eservice.7-11.com.tw/e-tracking/search.aspx", "全家": "https://fmec.famiport.com.tw/FP_Entrance/QueryBox" };
 // many = 從清單點進來的，上面放「看全部訂單」
 function showOrder(o, contact, fresh, many) {
   // [重點, 補充說明]
-  const next = o.ship === "pickup" ? "就會為您備貨" : "就會儘快為您出貨";
+  const next = o.ship === "pickup" ? "就會為您備貨" : o.ship === "cvs" ? "就會儘快為您寄到超商" : "就會儘快為您出貨";
   const [lead, more] = {
     "待付款": ["謝謝您的訂購！", "麻煩您完成下面的步驟。"],
     "待對帳": ["謝謝您，我們已經收到後五碼了！", `確認款項後，${next}。`],
     "待出貨": o.pay === "cod" ? ["謝謝您的訂購！", "我們會儘快為您出貨，收到商品時再付款就可以。"] : ["謝謝您，款項已經收到了！", "我們正在為您準備出貨。"],
     "待取貨": [o.atm ? "謝謝您，款項已經收到了！" : "謝謝您的訂購！", o.atm ? "" : "取貨時再付現金就可以。"],
     "待退款": ["訂單已經為您取消。", "我們會再與您聯絡退款事宜。"],
-    "已出貨": ["商品正在前往您家的路上！", "已經交給黑貓宅配，再請您留意配送電話。"],
+    "已出貨": o.ship === "cvs" ? [`商品正在前往您指定的 ${o.cvs} 門市！`, "到店後超商會傳簡訊通知您，請帶身分證件去領取，取貨時不用再付款。"] : ["商品正在前往您家的路上！", "已經交給黑貓宅配，再請您留意配送電話。"],
     "已送達": ["商品已經送達，謝謝您的支持！", "鮮果請儘快冷藏，保持最好的風味。\n若有損壞或短少，請拍照並儘快告訴我們，我們會協助您處理。"],
     "已取貨": ["謝謝您的支持，祝您吃得開心！", ""],
     "已取消": ["這張訂單已經取消了。", "期待下次再為您服務。"],
@@ -265,8 +280,8 @@ function showOrder(o, contact, fresh, many) {
     <span class="sh-state">${esc(o.status)}</span>
     <p class="sh-say"><b>${esc(lead)}</b>${esc(more)}${fresh && o.mailed ? "\n確認信已經寄到您的信箱，若沒看到，麻煩您找一下垃圾郵件。" : ""}</p>
     ${o.status === "待取貨" ? PICKUP : ""}
-    ${o.track ? `<div class="sh-bank"><dl><dt>黑貓託運單號</dt><dd class="big">${esc(o.track)}</dd>${o.trace ? `<dt>配送進度</dt><dd>${esc(o.trace)} <span style="white-space:nowrap">${esc(o.traceTime.slice(5))}</span></dd>` : ""}</dl>
-      <a class="sh-copy sh-track" href="https://www.t-cat.com.tw/Inquire/TraceDetail.aspx?BillID=${encodeURIComponent(o.track)}&ReturnUrl=Trace.aspx" target="_blank" rel="noopener">查配送進度 ↗</a></div>` : ""}
+    ${o.track ? `<div class="sh-bank"><dl><dt>${o.ship === "cvs" ? `${esc(o.cvs)} 寄件代碼` : "黑貓託運單號"}</dt><dd class="big">${esc(o.track)}</dd>${o.trace ? `<dt>配送進度</dt><dd>${esc(o.trace)} <span style="white-space:nowrap">${esc(o.traceTime.slice(5))}</span></dd>` : ""}</dl>
+      <a class="sh-copy sh-track" href="${CVS_TRACK[o.cvs] || `https://www.t-cat.com.tw/Inquire/TraceDetail.aspx?BillID=${encodeURIComponent(o.track)}&ReturnUrl=Trace.aspx`}" target="_blank" rel="noopener">查配送進度 ↗</a></div>` : ""}
     ${o.bank ? `<div class="sh-bank"><h2>${step(1)}${o.last5 ? "匯款帳號" : "請匯款到這個帳號"}</h2><dl>
       <dt>銀行</dt><dd>${esc(o.bank.bank)}（${esc(o.bank.code)}）</dd>
       <dt>帳號</dt><dd class="big">${esc(o.bank.account)}</dd>
@@ -279,7 +294,7 @@ function showOrder(o, contact, fresh, many) {
       ${o.last5 ? "" : `<p class="sh-then">${step(3)}<span>我們確認款項後，${next}。</span></p>
       <div class="sh-later"><b>還沒匯款嗎？沒關係</b>可以先關掉這個視窗，等您方便時再回來：<br>線上商店 → 查訂單 → 輸入電話或信箱</div>`}` : ""}
     <div class="sh-oi"><div class="sh-row"><span>取貨方式</span><span>${esc(o.shipName)}</span></div><div class="sh-row"><span>付款方式</span><span>${esc(o.payName)}</span></div>${o.items.map(i => `<div class="sh-row"><span>${esc(i.name)} × ${i.qty}</span><span>${money(i.price * i.qty)}</span></div>`).join("")}
-      ${o.ship === "home" ? `<div class="sh-row"><span>${!o.fee ? "運費" : o.items.every(i => i.sku.startsWith("HH-POP")) ? "常溫運費" : "冷藏運費"}</span><span>${o.fee ? money(o.fee) : "已含運費"}</span></div>` : ""}
+      ${o.ship !== "pickup" ? `<div class="sh-row"><span>${!o.fee ? "運費" : o.ship === "cvs" ? "超商運費" : o.items.every(i => i.sku.startsWith("HH-POP")) ? "常溫運費" : "冷藏運費"}</span><span>${o.fee ? money(o.fee) : "已含運費"}</span></div>` : ""}
       <div class="sh-row t"><span>總金額</span><span>${money(o.total)}</span></div></div>
     ${o.canCancel ? '<button type="button" class="sh-cancel" id="cancelBtn">取消這張訂單</button><p id="cancelErr" class="sh-err" role="alert" hidden></p>' : ""}
   </div>`;

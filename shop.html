@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="shop.css?v=1217q">
+<link rel="stylesheet" href="shop.css?v=1217v">
 </head>
 <body class="pk shop">
 
@@ -46,7 +46,7 @@
       <div class="sh-head">
         <h1>線上選購</h1>
         <p>歡迎光臨！這裡的水果，都是我們在苗栗後龍自己種的。</p>
-        <ul class="sh-facts"><li>黑貓冷藏宅配，每張訂單運費 $200</li><li>只買爆薏仁走常溫，運費 $80</li><li>現場取貨免運費</li><li>每張訂單限寄同一個地址</li></ul>
+        <ul class="sh-facts"><li>黑貓冷藏宅配，每張訂單運費 $200</li><li>只買爆薏仁：常溫宅配 $80、超商取貨 $60</li><li>現場取貨免運費</li><li>每張訂單限寄同一個地址</li></ul>
         <div class="sh-jump"><a href="#tomato">陽光小番茄</a><a href="#blueberry">台灣藍莓</a><a href="#goods">藍莓好物</a></div>
       </div>
       <div id="products"></div>
@@ -76,20 +76,30 @@
           <h2>取貨方式</h2>
           <div class="sh-pays">
             <label><input type="radio" name="ship" value="home" checked><span><b>黑貓宅配</b><i id="homeText"></i></span></label>
+            <label id="cvsOpt"><input type="radio" name="ship" value="cvs"><span><b>超商取貨</b><i id="cvsText"></i></span></label>
             <label><input type="radio" name="ship" value="pickup"><span><b>現場取貨</b>到後龍「隱倉咖啡」取貨，免運費</span></label>
           </div>
           <div id="pickupInfo" hidden></div>
+          <div id="cvsRow" class="sh-cvs" hidden>
+            <div class="sh-pays">
+              <label><input type="radio" name="cvs" value="7-11" checked><span><b>7-11</b></span></label>
+              <label><input type="radio" name="cvs" value="全家"><span><b>全家</b></span></label>
+            </div>
+            <a id="cvsMap" class="sh-copy" target="_blank" rel="noopener"></a>
+            <label class="sh-f"><span>門市名稱</span><input name="store" maxlength="30" autocomplete="off" placeholder="例：後龍門市"></label>
+            <label class="sh-f"><span>店號或門市地址</span><input name="storeNo" maxlength="80" autocomplete="off" placeholder="填其中一個就可以"></label>
+          </div>
         </div>
         <div class="sh-box">
           <h2>付款方式</h2>
           <div class="sh-pays">
             <label><input type="radio" name="pay" value="atm" checked><span><b>ATM 轉帳</b>轉帳後，再請您回報帳號後五碼</span></label>
-            <label><input type="radio" name="pay" value="cash"><span><b id="cashName"></b><i id="cashText"></i></span></label>
+            <label id="cashOpt"><input type="radio" name="pay" value="cash"><span><b id="cashName"></b><i id="cashText"></i></span></label>
           </div>
         </div>
         <div class="sh-box">
           <h2 id="whoTitle">收件資料</h2>
-          <label class="sh-f"><span>姓名</span><input name="name" autocomplete="name" maxlength="30" required></label>
+          <label class="sh-f"><span>姓名</span><input name="name" autocomplete="name" maxlength="30" required><small id="nameTip" hidden>超商取貨會核對證件，請填寫證件上的全名</small></label>
           <label class="sh-f"><span>電話</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="例：0912345678" required></label>
           <label class="sh-f"><span>信箱</span><input name="email" type="email" inputmode="email" autocomplete="email" maxlength="100" placeholder="方便您之後查詢訂單" required></label>
           <label class="sh-f" id="addrRow"><span>地址</span><input name="addr" autocomplete="street-address" maxlength="120" placeholder="請填寫完整地址，含縣市"></label>
@@ -155,6 +165,6 @@
 </footer>
 
 <script src="main.js"></script>
-<script src="shop.js?v=1217u"></script>
+<script src="shop.js?v=1217v"></script>
 </body>
 </html>
