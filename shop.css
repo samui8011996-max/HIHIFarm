@@ -135,3 +135,11 @@
   .sh-box { padding: 20px 18px 22px; }
   .sh-head p { max-width: calc(100% - 180px); font-size: 15px; line-height: 1.7; }
 }
+
+/* 查電話有好幾張單時的清單 */
+.sh-ol { display: grid; gap: 12px; margin: 18px 0 4px; }
+.sh-oc { display: grid; gap: 8px; width: 100%; padding: 16px 18px; border: 2px solid var(--paper-2); border-radius: 16px; background: #fff; color: var(--ink); font: inherit; font-size: 16px; line-height: 1.6; text-align: left; cursor: pointer; }
+.sh-oc:hover, .sh-oc:focus-visible { border-color: var(--baby); }
+.sh-oc .t { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; }
+.sh-oc .t b { font-size: 18px; letter-spacing: .03em; }
+.sh-copy.sh-all { margin: 0 0 14px; }
