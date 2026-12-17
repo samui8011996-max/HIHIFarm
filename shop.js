@@ -187,6 +187,8 @@ function showOrder(o, contact, fresh) {
     <p class="sh-no">訂單編號 <b>${esc(o.no)}</b></p>
     <span class="sh-state">${esc(o.status)}</span>
     <p class="sh-note">${esc(msg)}${fresh && o.mailed ? "確認信已寄到你的信箱，沒看到請找一下垃圾郵件。" : ""}</p>
+    ${o.track ? `<div class="sh-bank"><dl><dt>黑貓託運單號</dt><dd class="big">${esc(o.track)}</dd></dl>
+      <a class="sh-copy sh-track" href="https://www.t-cat.com.tw/Inquire/TraceDetail.aspx?BillID=${encodeURIComponent(o.track)}&ReturnUrl=Trace.aspx" target="_blank" rel="noopener">查配送進度 ↗</a></div>` : ""}
     ${o.bank ? `<div class="sh-bank"><dl>
       <dt>銀行</dt><dd>${esc(o.bank.bank)}（${esc(o.bank.code)}）</dd>
       <dt>帳號</dt><dd class="big">${esc(o.bank.account)}</dd>

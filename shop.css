@@ -105,6 +105,7 @@
 .sh-bank dd { margin: 0; font-weight: 700; color: var(--ink); overflow-wrap: anywhere; }
 .sh-bank dd.big { font-size: 21px; letter-spacing: .03em; line-height: 1.5; }
 .sh-copy { margin-top: 12px; padding: 8px 18px; min-height: 44px; border: 2px solid var(--baby); border-radius: 99px; background: #fff; color: var(--baby); font: inherit; font-size: 15px; font-weight: 500; cursor: pointer; }
+.sh-track { display: inline-block; text-decoration: none; }
 .sh-last5 { padding: 18px 20px; border: 2px solid var(--orange); border-radius: 16px; }
 .sh-last5 label { display: block; font-weight: 700; font-size: 18px; color: var(--ink); }
 .sh-last5 .r { display: flex; gap: 10px; margin-top: 10px; }
