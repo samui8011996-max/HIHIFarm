@@ -4,7 +4,7 @@
 .nav a.nav-shop[aria-current] { background: var(--deep); color: #fff; }
 .sh-view { padding: 48px 0 clamp(150px, 22vw, 330px); }
 .sh-head h1, .sh-narrow h1 { font-size: clamp(30px, 4vw, 42px); }
-.sh-head p { margin: 0; }
+.sh-head p { margin: 0; max-width: calc(100% - 190px); }
 .sh-jump { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
 .sh-jump a { padding: 7px 18px; border-radius: 99px; background: #fff; text-decoration: none; font-weight: 500; font-size: 16px; }
 .sh-jump a:hover { background: var(--leaf-soft); }
@@ -143,3 +143,26 @@
 .sh-oc .t { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; }
 .sh-oc .t b { font-size: 18px; letter-spacing: .03em; }
 .sh-copy.sh-all { margin: 0 0 14px; }
+
+/* 說明文字：短句、條列，一眼看到重點 */
+.sh-facts { display: flex; flex-wrap: wrap; gap: 4px 22px; margin: 12px 0 0; padding: 0; list-style: none; font-size: 16px; font-weight: 500; color: var(--ink); }
+.sh-facts li::before { content: "✓"; margin-right: 7px; font-weight: 700; color: #66731c; }
+.sh-say { margin: 14px 0 0; font-size: 16px; line-height: 1.75; white-space: pre-line; }
+.sh-say b { display: block; font-size: 19px; color: var(--ink); }
+.sh-bank h2 { display: flex; align-items: center; margin: 0 0 12px; font-family: inherit; font-size: 18px; font-weight: 700; color: var(--ink); }
+.sh-step { display: inline-grid; place-items: center; flex: none; width: 28px; height: 28px; margin-right: 10px; border-radius: 50%; background: var(--deep); color: #fff; font-size: 16px; font-style: normal; font-weight: 700; line-height: 1; }
+.sh-last5 label { display: flex; align-items: center; }
+.sh-then { display: flex; align-items: center; margin: 14px 0 0; padding: 0 22px; font-size: 17px; font-weight: 700; color: var(--ink); line-height: 1.6; }
+.sh-pick { margin: 16px 0 0; }
+.sh-pick p { margin: 12px 0 0; font-size: 15px; line-height: 1.7; }
+.sh-lead { margin: -6px 0 16px; }
+.sh-tips { margin-top: 18px; padding: 16px 20px; border-radius: 16px; background: var(--paper); font-size: 15px; line-height: 1.7; }
+.sh-tips h3 { margin: 0 0 8px; font-size: 17px; }
+.sh-tips dl { margin: 0; }
+.sh-tips dt { margin-top: 8px; font-weight: 700; color: var(--ink); }
+.sh-tips dd { margin: 0; }
+.sh-tips a { white-space: nowrap; }
+@media (max-width: 600px) {
+  .sh-facts { display: grid; margin-top: 14px; }
+  .sh-last5 label, .sh-bank h2 { font-size: 17px; }
+}

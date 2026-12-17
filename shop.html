@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="shop.css?v=1217m">
+<link rel="stylesheet" href="shop.css?v=1217n">
 </head>
 <body class="pk shop">
 
@@ -45,11 +45,12 @@
       </button>
       <div class="sh-head">
         <h1>線上選購</h1>
-        <p>苗栗後龍自己種，農場直接寄給你。標價都已含運費，限寄同一地址。</p>
+        <p>歡迎光臨！這裡的水果，都是我們在苗栗後龍自己種的。</p>
+        <ul class="sh-facts"><li>標價都已含運費</li><li>農場直接寄到您家</li><li>每張訂單限寄同一個地址</li></ul>
         <div class="sh-jump"><a href="#tomato">陽光小番茄</a><a href="#blueberry">台灣藍莓</a><a href="#goods">藍莓好物</a></div>
       </div>
       <div id="products"></div>
-      <p class="sh-find">已經下單了？<a href="#order">查訂單、回報後五碼、取消訂單</a></p>
+      <p class="sh-find">已經訂購了嗎？歡迎到這裡<a href="#order">查訂單、回報後五碼或取消訂單</a></p>
     </div>
   </section>
 
@@ -62,15 +63,15 @@
         <div class="sh-box">
           <h2>取貨方式</h2>
           <div class="sh-pays">
-            <label><input type="radio" name="ship" value="home" checked><span><b>黑貓宅配</b>寄到你指定的地址，已含運費</span></label>
-            <label><input type="radio" name="ship" value="pickup"><span><b>現場取貨</b>到後龍「隱倉咖啡」取貨</span></label>
+            <label><input type="radio" name="ship" value="home" checked><span><b>黑貓宅配</b>直接寄到您家，已含運費</span></label>
+            <label><input type="radio" name="ship" value="pickup"><span><b>現場取貨</b>歡迎到後龍「隱倉咖啡」取貨</span></label>
           </div>
-          <p id="pickupInfo" class="sh-note" hidden></p>
+          <div id="pickupInfo" hidden></div>
         </div>
         <div class="sh-box">
           <h2>付款方式</h2>
           <div class="sh-pays">
-            <label><input type="radio" name="pay" value="atm" checked><span><b>ATM 轉帳</b>轉帳後回報帳號後五碼</span></label>
+            <label><input type="radio" name="pay" value="atm" checked><span><b>ATM 轉帳</b>轉帳後，再請您回報帳號後五碼</span></label>
             <label><input type="radio" name="pay" value="cash"><span><b id="cashName"></b><i id="cashText"></i></span></label>
           </div>
         </div>
@@ -78,17 +79,23 @@
           <h2 id="whoTitle">收件資料</h2>
           <label class="sh-f"><span>姓名</span><input name="name" autocomplete="name" maxlength="30" required></label>
           <label class="sh-f"><span>電話</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="例：0912345678" required></label>
-          <label class="sh-f"><span>信箱</span><input name="email" type="email" inputmode="email" autocomplete="email" maxlength="100" placeholder="查詢訂單用" required></label>
-          <label class="sh-f" id="addrRow"><span>地址</span><input name="addr" autocomplete="street-address" maxlength="120" placeholder="請填完整地址，含縣市"></label>
-          <label class="sh-f"><span>備註（可不填）</span><textarea name="note" rows="2" maxlength="200"></textarea></label>
+          <label class="sh-f"><span>信箱</span><input name="email" type="email" inputmode="email" autocomplete="email" maxlength="100" placeholder="方便您之後查詢訂單" required></label>
+          <label class="sh-f" id="addrRow"><span>地址</span><input name="addr" autocomplete="street-address" maxlength="120" placeholder="請填寫完整地址，含縣市"></label>
+          <label class="sh-f"><span>備註（可不填）</span><textarea name="note" rows="2" maxlength="200" placeholder="有想提醒我們的事，歡迎寫在這裡"></textarea></label>
           <input class="sh-hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
         </div>
         <div class="sh-box">
           <h2>訂單明細</h2>
           <div id="coItems"></div>
           <div id="coSum"></div>
-          <p class="sh-note">新鮮水果屬於易腐壞的生鮮商品，不適用七日無理由退貨；收到時若有損壞或短少，請拍照儘快聯絡我們。詳見<a href="returns.html" target="_blank">退換貨政策</a>。</p>
-          <p class="sh-note">送出訂單代表同意我們使用以上資料處理這張訂單，詳見<a href="policy.html" target="_blank">隱私政策</a>。</p>
+          <div class="sh-tips">
+            <h3>送出前，想請您留意</h3>
+            <dl>
+              <dt>收到有損壞或短少</dt><dd>請拍照並儘快告訴我們，我們會協助您處理。</dd>
+              <dt>退貨</dt><dd>新鮮水果容易腐壞，不適用七日無理由退貨，還請您見諒。<a href="returns.html" target="_blank">退換貨政策</a></dd>
+              <dt>個人資料</dt><dd>送出訂單，代表您同意我們用以上資料處理這張訂單。<a href="policy.html" target="_blank">隱私政策</a></dd>
+            </dl>
+          </div>
           <p id="formErr" class="sh-err" role="alert" hidden></p>
           <button id="submit" class="btn btn-main sh-wide" type="submit">送出訂單</button>
         </div>
@@ -102,8 +109,9 @@
       <div id="orderCard"></div>
       <form id="findForm" class="sh-box" novalidate>
         <h1 class="sh-h">查訂單</h1>
+        <p class="sh-note sh-lead">請輸入您訂購時填的電話或信箱，就能看到訂單進度。</p>
         <label class="sh-f"><span>訂購的電話或信箱</span><input name="contact" autocomplete="off" autocapitalize="none" maxlength="100"></label>
-        <label class="sh-f"><span>訂單編號（可不填，不填會列出全部）</span><input name="no" autocapitalize="characters" autocomplete="off" maxlength="20" placeholder="HH 開頭"></label>
+        <label class="sh-f"><span>訂單編號（可不填，會為您列出全部訂單）</span><input name="no" autocapitalize="characters" autocomplete="off" maxlength="20" placeholder="HH 開頭"></label>
         <p id="findErr" class="sh-err" role="alert" hidden></p>
         <button class="btn btn-main sh-wide" type="submit">查詢</button>
       </form>
@@ -140,6 +148,6 @@
 </footer>
 
 <script src="main.js"></script>
-<script src="shop.js?v=1217m"></script>
+<script src="shop.js?v=1217n"></script>
 </body>
 </html>

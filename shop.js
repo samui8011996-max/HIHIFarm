@@ -2,17 +2,23 @@
 // 訂單送到出貨幫手(niyan_shipping 的 functions/farm.js)，在「HIHI農場訂單」分頁處理。
 // 改價錢、上下架：這裡的 PRODUCTS 和 farm.js 的 PRODUCTS 要一起改，後端會重算金額，對不起來不收單。
 const API = /^(localhost|127\.)/.test(location.hostname) ? "http://127.0.0.1:8799/farm" : "https://niyan-shipping-pages.pages.dev/farm";
-const PICKUP = "商品備好後會打電話通知你，再請到隱倉咖啡取貨：苗栗縣後龍鎮田心路51號（後龍農會內）。取貨時間：週六、日 10:00–17:00，週一、二 12:00–17:00（週三、四、五公休）。";
+// 取貨資訊；farm.js 的 PICKUP(寄信用)內容要一起改
+const PICKUP = `<div class="sh-bank sh-pick"><dl>
+  <dt>地點</dt><dd>隱倉咖啡（後龍農會內）</dd>
+  <dt>地址</dt><dd>苗栗縣後龍鎮田心路51號</dd>
+  <dt>時間</dt><dd>週六、日 10:00–17:00<br>週一、二 12:00–17:00</dd>
+  <dt>公休</dt><dd>週三、四、五</dd></dl>
+  <p>商品備好後，我們會打電話通知您，再麻煩您過來取貨。</p></div>`;
 const MAX_QTY = 50;
 
 const GROUPS = [
-  { id: "tomato", name: "陽光小番茄", text: "每盒約 600 克，農場現採。", items: [
+  { id: "tomato", name: "陽光小番茄", text: "農場現採的小番茄，每盒約 600 克。", items: [
     { sku: "HH-TM-01", name: "陽光小番茄 1 盒", sub: "約 600 克", price: 250, img: "tomato-1", info: "tomato" },
     { sku: "HH-TM-02", name: "陽光小番茄 2 盒", sub: "共約 1.2 公斤", price: 400, img: "tomato-2", info: "tomato" },
     { sku: "HH-TM-04", name: "陽光小番茄 4 盒", sub: "共約 2.4 公斤", price: 750, img: "tomato-4", info: "tomato" },
     { sku: "HH-TM-20", name: "陽光小番茄 20 盒", sub: "團購組，共約 12 公斤", price: 3000, img: "tomato-20", info: "tomato" },
   ] },
-  { id: "blueberry", name: "台灣藍莓", text: "樹上轉色熟成才採收，每盒 125 克。", items: [
+  { id: "blueberry", name: "台灣藍莓", text: "等藍莓在樹上轉色熟成，我們才採收，每盒 125 克。", items: [
     { sku: "HH-BB-01", name: "台灣藍莓鮮果", sub: "125g × 1 盒", price: 200, img: "blueberry", info: "blueberry" },
     { sku: "HH-BB-06", name: "台灣藍莓鮮果 禮盒組", sub: "125g × 6 盒", price: 1200, img: "gift", info: "blueberry" },
     { sku: "HH-BL-01", name: "台灣藍莓大果 18mm", sub: "125g × 1 盒", price: 240, img: "blueberry-l", info: "blueberry" },
@@ -60,7 +66,7 @@ function renderCart() {
   const l = lines();
   $("cartN").textContent = l.reduce((s, p) => s + p.qty, 0);
   $("cartItems").innerHTML = l.map(p => `<div class="sh-line"><img src="img/shop/${p.img}.webp" alt=""><div class="n">${p.name}</div>${stepper(p.sku, p.qty)}<div class="p">${money(p.price * p.qty)}</div></div>`).join("")
-    || '<p class="sh-empty">購物車還是空的</p>';
+    || '<p class="sh-empty">購物車還是空的，慢慢挑，喜歡的再加進來喔</p>';
   $("cartSum").innerHTML = `<div class="sh-row t"><span>總金額（含運費）</span><span>${money(total())}</span></div>`;
   $("goCheckout").disabled = !l.length;
 
@@ -130,7 +136,7 @@ async function call(body) {
   let r;
   try {
     r = await (await fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) })).json();
-  } catch (e) { throw new Error("連線失敗，請檢查網路後再試一次"); }
+  } catch (e) { throw new Error("不好意思，目前連線不順，請檢查網路後再試一次"); }
   if (!r.ok) throw new Error(r.error);
   if (r.orders) return r.orders;
   return Object.assign(r.order, { mailed: r.mailed });
@@ -140,10 +146,10 @@ const showErr = (el, msg) => { el.textContent = msg || ""; el.hidden = !msg; };
 function onPay() {
   const pick = isPickup();
   $("cashName").textContent = pick ? "現場付款" : "貨到付款";
-  $("cashText").textContent = pick ? "取貨時再付現金" : "收到貨再付現金給黑貓";
+  $("cashText").textContent = pick ? "取貨時再付現金就可以" : "收到商品時，再付現金給黑貓就可以";
   $("addrRow").hidden = pick;
   $("whoTitle").textContent = pick ? "取貨人資料" : "收件資料";
-  $("pickupInfo").textContent = PICKUP; $("pickupInfo").hidden = !pick;
+  $("pickupInfo").innerHTML = PICKUP; $("pickupInfo").hidden = !pick;
   token = "";
   renderCart();
 }
@@ -155,10 +161,10 @@ form.onsubmit = async e => {
   e.preventDefault();
   const f = Object.fromEntries(new FormData(form)), err = $("formErr");
   const phone = f.phone.replace(/\D/g, "").replace(/^886/, "0");
-  const bad = !f.name.trim() ? ["name", "請填寫姓名"]
-    : !/^0\d{8,9}$/.test(phone) ? ["phone", "電話號碼不正確，請再確認一次"]
-    : !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.trim()) ? ["email", "信箱格式不正確，請再確認一次"]
-    : !isPickup() && (f.addr.trim().length < 8 || !/[縣市]/.test(f.addr)) ? ["addr", "請填寫完整地址（含縣市）"] : null;
+  const bad = !f.name.trim() ? ["name", "請填寫您的姓名"]
+    : !/^0\d{8,9}$/.test(phone) ? ["phone", "電話號碼好像不太對，麻煩您再確認一次"]
+    : !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.trim()) ? ["email", "信箱格式好像不太對，麻煩您再確認一次"]
+    : !isPickup() && (f.addr.trim().length < 8 || !/[縣市]/.test(f.addr)) ? ["addr", "麻煩您填寫完整地址（含縣市），我們才能順利寄達"] : null;
   showErr(err);
   if (bad) {                        // 訊息直接跳在沒填好的那一格旁邊
     const el = form.elements[bad[0]];
@@ -167,7 +173,7 @@ form.onsubmit = async e => {
     return;
   }
   token ||= Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, "0")).join("");
-  $("submit").disabled = true; $("submit").textContent = "送出中…";
+  $("submit").disabled = true; $("submit").textContent = "正在為您送出…";
   try {
     const o = await call({ action: "create", token, ...f, pay: payCode(), phone, items: lines().map(p => ({ sku: p.sku, qty: p.qty })), total: total() });
     cart = {}; token = ""; store.set("hihi-cart", cart); store.set("hihi-last", { no: o.no, contact: phone });
@@ -183,13 +189,13 @@ form.onsubmit = async e => {
 // 同一支電話有好幾張單：先列出來，點了看那一張
 function showList(orders, contact) {
   $("orderCard").innerHTML = `<div class="sh-box sh-orow">
-    <h1 class="sh-h">共 ${orders.length} 張訂單</h1>
-    <p class="sh-note">點訂單可以看明細、補填匯款後五碼或取消。</p>
+    <h1 class="sh-h">您有 ${orders.length} 張訂單</h1>
+    <p class="sh-note">點選訂單，就能看明細、補填匯款後五碼或取消訂單。</p>
     <div class="sh-ol">${orders.map((o, i) => `<button type="button" class="sh-oc" data-i="${i}">
       <span class="t"><b>${esc(o.no)}</b><span class="sh-state">${esc(o.status)}</span></span>
       <span class="i">${o.items.map(x => `${esc(x.name)} × ${x.qty}`).join("<br>")}</span>
       <span class="t"><span>${esc(o.time.slice(0, 10).replace(/-/g, "/"))}</span><b>${money(o.total)}</b></span></button>`).join("")}</div>
-    <button type="button" class="sh-copy" id="findAgain">查別的電話</button></div>`;
+    <button type="button" class="sh-copy" id="findAgain">用其他電話查詢</button></div>`;
   $("findForm").hidden = true;
   $("orderCard").querySelectorAll(".sh-oc").forEach(b => b.onclick = () => showOrder(orders[b.dataset.i], contact, false, true));
   $("findAgain").onclick = () => { $("orderCard").innerHTML = ""; $("findForm").hidden = false; $("findForm").contact.focus(); };
@@ -204,26 +210,39 @@ async function findOrders(no, contact) {
 
 // many = 從清單點進來的，上面放「看全部訂單」
 function showOrder(o, contact, fresh, many) {
-  const next = o.ship === "pickup" ? "就可以取貨" : "就會安排出貨";
-  const msg = { "待付款": `請匯款後回報帳號後五碼，對帳完成${next}。`, "待對帳": `已收到後五碼，對帳完成${next}。`, "待出貨": o.pay === "cod" ? "我們會儘快安排出貨，收到貨時再付款。" : "已收到款項，準備出貨中。",
-    "待取貨": (o.atm ? "已收到款項。" : "") + PICKUP, "待退款": "訂單已取消，我們會與你聯絡退款。", "已出貨": "商品已經由黑貓宅配寄出，請留意配送電話。", "已送達": "商品已經送達，謝謝你的購買。鮮果請儘快冷藏，若有損壞或短少，請拍照儘快聯絡我們。", "已取貨": "謝謝你的購買。", "已取消": "這張訂單已取消。" }[o.status];
+  // [重點, 補充說明]
+  const next = o.ship === "pickup" ? "就會為您備貨" : "就會儘快為您出貨";
+  const [lead, more] = {
+    "待付款": ["謝謝您的訂購！", "麻煩您完成下面的步驟。"],
+    "待對帳": ["謝謝您，我們已經收到後五碼了！", `確認款項後，${next}。`],
+    "待出貨": o.pay === "cod" ? ["謝謝您的訂購！", "我們會儘快為您出貨，收到商品時再付款就可以。"] : ["謝謝您，款項已經收到了！", "我們正在為您準備出貨。"],
+    "待取貨": [o.atm ? "謝謝您，款項已經收到了！" : "謝謝您的訂購！", o.atm ? "" : "取貨時再付現金就可以。"],
+    "待退款": ["訂單已經為您取消。", "我們會再與您聯絡退款事宜。"],
+    "已出貨": ["商品正在前往您家的路上！", "已經交給黑貓宅配，再請您留意配送電話。"],
+    "已送達": ["商品已經送達，謝謝您的支持！", "鮮果請儘快冷藏，保持最好的風味。\n若有損壞或短少，請拍照並儘快告訴我們，我們會協助您處理。"],
+    "已取貨": ["謝謝您的支持，祝您吃得開心！", ""],
+    "已取消": ["這張訂單已經取消了。", "期待下次再為您服務。"],
+  }[o.status];
+  const step = n => o.last5 ? "" : `<i class="sh-step">${n}</i>`;   // 還沒回報後五碼才標步驟
   $("orderCard").innerHTML = `${many ? '<button type="button" class="sh-copy sh-all" id="allBtn">← 看全部訂單</button>' : ""}<div class="sh-box sh-orow">
-    <h1 class="sh-h">${fresh ? "訂單已送出，謝謝你！" : "訂單內容"}</h1>
+    <h1 class="sh-h">${fresh ? "訂單收到了，謝謝您！" : "訂單內容"}</h1>
     <p class="sh-no">訂單編號 <b>${esc(o.no)}</b></p>
     <span class="sh-state">${esc(o.status)}</span>
-    <p class="sh-note">${esc(msg)}${fresh && o.mailed ? "確認信已寄到你的信箱，沒看到請找一下垃圾郵件。" : ""}</p>
+    <p class="sh-say"><b>${esc(lead)}</b>${esc(more)}${fresh && o.mailed ? "\n確認信已經寄到您的信箱，若沒看到，麻煩您找一下垃圾郵件。" : ""}</p>
+    ${o.status === "待取貨" ? PICKUP : ""}
     ${o.track ? `<div class="sh-bank"><dl><dt>黑貓託運單號</dt><dd class="big">${esc(o.track)}</dd>${o.trace ? `<dt>配送進度</dt><dd>${esc(o.trace)} <span style="white-space:nowrap">${esc(o.traceTime.slice(5))}</span></dd>` : ""}</dl>
       <a class="sh-copy sh-track" href="https://www.t-cat.com.tw/Inquire/TraceDetail.aspx?BillID=${encodeURIComponent(o.track)}&ReturnUrl=Trace.aspx" target="_blank" rel="noopener">查配送進度 ↗</a></div>` : ""}
-    ${o.bank ? `<div class="sh-bank"><dl>
+    ${o.bank ? `<div class="sh-bank"><h2>${step(1)}${o.last5 ? "匯款帳號" : "請匯款到這個帳號"}</h2><dl>
       <dt>銀行</dt><dd>${esc(o.bank.bank)}（${esc(o.bank.code)}）</dd>
       <dt>帳號</dt><dd class="big">${esc(o.bank.account)}</dd>
       <dt>戶名</dt><dd>${esc(o.bank.holder)}</dd>
       <dt>金額</dt><dd class="big">${money(o.total)}</dd></dl>
       <button type="button" class="sh-copy" id="copyAcc">複製帳號</button></div>
-    <form class="sh-last5" id="last5Form" novalidate><label for="last5">${o.last5 ? "後五碼已回報，要更正可重新填寫" : "匯款後，填寫你的帳號後五碼"}</label>
+    <form class="sh-last5" id="last5Form" novalidate><label for="last5">${step(2)}${o.last5 ? "後五碼要更正嗎？重新填寫就可以" : "匯款後，填寫您的帳號後五碼"}</label>
       <div class="r"><input id="last5" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="12345" value="${esc(o.last5)}"><button class="btn btn-main">送出</button></div>
       <p id="last5Err" class="sh-err" role="alert" hidden></p></form>
-      ${o.last5 ? "" : `<div class="sh-later"><b>還沒匯款？可以先關掉這個視窗</b>之後回到「線上商店」點「查訂單」，輸入電話（或信箱）就能再看到匯款帳號、補填後五碼。</div>`}` : ""}
+      ${o.last5 ? "" : `<p class="sh-then">${step(3)}<span>我們確認款項後，${next}。</span></p>
+      <div class="sh-later"><b>還沒匯款嗎？沒關係</b>可以先關掉這個視窗，等您方便時再回來：<br>線上商店 → 查訂單 → 輸入電話或信箱</div>`}` : ""}
     <div class="sh-oi"><div class="sh-row"><span>取貨方式</span><span>${esc(o.shipName)}</span></div><div class="sh-row"><span>付款方式</span><span>${esc(o.payName)}</span></div>${o.items.map(i => `<div class="sh-row"><span>${esc(i.name)} × ${i.qty}</span><span>${money(i.price * i.qty)}</span></div>`).join("")}
       <div class="sh-row t"><span>總金額</span><span>${money(o.total)}</span></div></div>
     ${o.canCancel ? '<button type="button" class="sh-cancel" id="cancelBtn">取消這張訂單</button><p id="cancelErr" class="sh-err" role="alert" hidden></p>' : ""}
@@ -235,8 +254,8 @@ function showOrder(o, contact, fresh, many) {
     try { await findOrders("", contact); } catch (x) { e.target.textContent = x.message; e.target.disabled = false; }
   };
   if (o.canCancel) $("cancelBtn").onclick = async e => {
-    const tip = !o.atm ? "" : o.status === "待付款" ? "\n\n如果你已經匯款，請先填寫後五碼再取消，我們才知道要退款給你。" : "\n\n取消後我們會與你聯絡退款。";
-    if (!confirm(`確定要取消訂單 ${o.no} 嗎？取消後不能恢復。${tip}`)) return;
+    const tip = !o.atm ? "" : o.status === "待付款" ? "\n\n如果您已經匯款，麻煩先填寫後五碼再取消，我們才能為您退款。" : "\n\n取消後，我們會與您聯絡退款事宜。";
+    if (!confirm(`確定要取消訂單 ${o.no} 嗎？提醒您，取消後就無法恢復了。${tip}`)) return;
     e.target.disabled = true;
     try { showOrder(await call({ action: "cancel", no: o.no, contact }), contact, false, many); }
     catch (x) { showErr($("cancelErr"), x.message); e.target.disabled = false; }
@@ -246,7 +265,7 @@ function showOrder(o, contact, fresh, many) {
   $("last5Form").onsubmit = async e => {
     e.preventDefault();
     const v = $("last5").value.trim(), btn = e.target.querySelector("button");
-    if (!/^\d{5}$/.test(v)) return showErr($("last5Err"), "請填寫 5 位數字");
+    if (!/^\d{5}$/.test(v)) return showErr($("last5Err"), "麻煩您填寫 5 位數字");
     btn.disabled = true;
     try { showOrder(await call({ action: "paid", no: o.no, contact, last5: v }), contact, false, many); }
     catch (x) { showErr($("last5Err"), x.message); btn.disabled = false; }
