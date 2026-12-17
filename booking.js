@@ -61,7 +61,7 @@ form.onsubmit = async e => {
   btn.disabled = true; btn.textContent = "預約送出中…";
   try {
     const { booking: b } = await call({ action: "bk-create", token, date, slot: v("slot"), adults: v("adults"), kids: v("kids"), name: v("name"), phone: v("phone"), note: v("note"), website: v("website") });
-    $("done").innerHTML = `<h2>預約完成，期待與您相見！</h2><div class="bk-item"><b>${b.day}${b.slot}</b><p>${people(b)}</p><p>預約編號 ${b.no}</p></div><p class="sh-note">建議您截圖保存。之後想查詢或取消，在這一頁輸入電話就可以了。</p>`;
+    $("done").innerHTML = `<h2>預約完成，期待與您相見！</h2><div class="bk-item"><b>${b.day}${b.slot}</b><p>${people(b)}</p><p>預約編號 ${b.no}</p><p>果園位置：356 苗栗縣後龍鎮大山里東西七路　<a href="https://www.google.com/maps/search/?api=1&amp;query=HiHi%E8%BE%B2%E5%A0%B4-%E8%97%8D%E8%8E%93%E5%9C%92" target="_blank" rel="noopener">看地圖</a></p></div><p class="sh-note">建議您截圖保存。之後想查詢或取消，在這一頁輸入電話就可以了。</p>`;
     $("done").hidden = false; form.hidden = true;
     $("find").elements.phone.value = v("phone");
     $("done").scrollIntoView({ block: "center" }); $("done").focus({ preventScroll: true });
