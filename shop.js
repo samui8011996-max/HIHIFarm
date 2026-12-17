@@ -181,13 +181,14 @@ form.onsubmit = async e => {
 function showOrder(o, contact, fresh) {
   const next = o.ship === "pickup" ? "就可以取貨" : "就會安排出貨";
   const msg = { "待付款": `請匯款後回報帳號後五碼，對帳完成${next}。`, "待對帳": `已收到後五碼，對帳完成${next}。`, "待出貨": o.pay === "cod" ? "我們會儘快安排出貨，收到貨時再付款。" : "已收到款項，準備出貨中。",
-    "待取貨": (o.atm ? "已收到款項。" : "") + PICKUP, "待退款": "訂單已取消，我們會與你聯絡退款。", "已出貨": "商品已經由黑貓宅配寄出，請留意配送電話。", "已取貨": "謝謝你的購買。", "已取消": "這張訂單已取消。" }[o.status];
+    "待取貨": (o.atm ? "已收到款項。" : "") + PICKUP, "待退款": "訂單已取消，我們會與你聯絡退款。", "已出貨": "商品已經由黑貓宅配寄出，請留意配送電話。", "已送達": "商品已經送達，謝謝你的購買。鮮果請儘快冷藏，若有損壞或短少，請拍照儘快聯絡我們。", "已取貨": "謝謝你的購買。", "已取消": "這張訂單已取消。" }[o.status];
   $("orderCard").innerHTML = `<div class="sh-box sh-orow">
     <h1 class="sh-h">${fresh ? "訂單已送出，謝謝你！" : "訂單內容"}</h1>
     <p class="sh-no">訂單編號 <b>${esc(o.no)}</b></p>
-    <span class="sh-state">${esc(o.status)}</span>
+    <div class="sh-stline"><span class="sh-state">${esc(o.status)}</span><button type="button" class="sh-refresh" id="refreshBtn">↻ 重新整理</button></div>
+    <p id="refreshErr" class="sh-err" role="alert" hidden></p>
     <p class="sh-note">${esc(msg)}${fresh && o.mailed ? "確認信已寄到你的信箱，沒看到請找一下垃圾郵件。" : ""}</p>
-    ${o.track ? `<div class="sh-bank"><dl><dt>黑貓託運單號</dt><dd class="big">${esc(o.track)}</dd></dl>
+    ${o.track ? `<div class="sh-bank"><dl><dt>黑貓託運單號</dt><dd class="big">${esc(o.track)}</dd>${o.trace ? `<dt>配送進度</dt><dd>${esc(o.trace)} <span style="white-space:nowrap">${esc(o.traceTime.slice(5))}</span></dd>` : ""}</dl>
       <a class="sh-copy sh-track" href="https://www.t-cat.com.tw/Inquire/TraceDetail.aspx?BillID=${encodeURIComponent(o.track)}&ReturnUrl=Trace.aspx" target="_blank" rel="noopener">查配送進度 ↗</a></div>` : ""}
     ${o.bank ? `<div class="sh-bank"><dl>
       <dt>銀行</dt><dd>${esc(o.bank.bank)}（${esc(o.bank.code)}）</dd>
@@ -205,6 +206,12 @@ function showOrder(o, contact, fresh) {
   </div>`;
   $("findForm").hidden = true;
   scrollTo({ top: 0, behavior: "instant" });
+  $("refreshBtn").onclick = async e => {
+    const b = e.target;
+    b.disabled = true; b.textContent = "更新中…"; showErr($("refreshErr"));
+    try { showOrder(await call({ action: "lookup", no: o.no, contact }), contact); $("refreshBtn").textContent = "已更新 ✓"; setTimeout(() => { if ($("refreshBtn")) $("refreshBtn").textContent = "↻ 重新整理"; }, 1500); }
+    catch (x) { showErr($("refreshErr"), x.message); b.disabled = false; b.textContent = "↻ 重新整理"; }
+  };
   if (o.canCancel) $("cancelBtn").onclick = async e => {
     const tip = !o.atm ? "" : o.status === "待付款" ? "\n\n如果你已經匯款，請先填寫後五碼再取消，我們才知道要退款給你。" : "\n\n取消後我們會與你聯絡退款。";
     if (!confirm(`確定要取消訂單 ${o.no} 嗎？取消後不能恢復。${tip}`)) return;
