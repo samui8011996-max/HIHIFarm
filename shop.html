@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>線上選購｜HIHI 農場</title>
+<meta name="description" content="HIHI 農場線上選購：陽光小番茄、台灣藍莓、藍莓爆薏仁，苗栗後龍農場直送。">
+<link rel="icon" type="image/png" sizes="192x192" href="img/favicon.png">
+<link rel="apple-touch-icon" href="img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="shop.css?v=1217d">
+</head>
+<body class="pk shop">
+
+<header class="site-header">
+  <div class="wrap header-in">
+    <a class="brand" href="./" aria-label="HIHI 農場 首頁">
+      <img class="brand-logo" src="img/logo-web.svg" alt="HIHI 農場" width="169" height="52">
+    </a>
+    <button class="nav-toggle" aria-label="開啟選單" aria-expanded="false" aria-controls="nav"><span></span><span></span><span></span></button>
+    <nav id="nav" class="nav">
+      <a href="./#news">最新消息</a>
+      <a href="./#about">農場介紹</a>
+      <a href="picking.html">採果樂</a>
+      <a href="./#fresh">鮮果選購</a>
+      <a href="./#goods">藍莓好物</a>
+      <a href="./#school">藍莓小學堂</a>
+      <a class="nav-shop" href="shop.html" aria-current="page">線上商店</a>
+      <a class="nav-fb" href="https://www.facebook.com/profile.php?id=61574558091981" target="_blank" rel="noopener" aria-label="HIHI 農場 Facebook 粉絲專頁" title="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M24 12.07C24 5.4 18.63 0 12 0S0 5.4 0 12.07c0 6.03 4.39 11.02 10.13 11.93v-8.44H7.08v-3.49h3.05V9.41c0-3.02 1.79-4.69 4.53-4.69 1.31 0 2.68.24 2.68.24v2.97h-1.51c-1.49 0-1.96.93-1.96 1.89v2.25h3.33l-.53 3.49h-2.8V24C19.61 23.09 24 18.1 24 12.07z"/></svg></a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <!-- 商品 -->
+  <section id="v-list" class="sh-view">
+    <div class="wrap">
+      <div class="sh-head">
+        <h1>線上選購</h1>
+        <p>苗栗後龍自己種，農場直接寄給你。標價都已含運費，限寄同一地址。</p>
+        <div class="sh-jump"><a href="#tomato">陽光小番茄</a><a href="#blueberry">台灣藍莓</a><a href="#goods">藍莓好物</a><a class="sh-jump-o" href="#order">查訂單／補填匯款</a></div>
+      </div>
+      <div id="products"></div>
+      <p class="sh-find">已經下單了？<a href="#order">查訂單、回報後五碼、取消訂單</a></p>
+    </div>
+  </section>
+
+  <!-- 結帳 -->
+  <section id="v-checkout" class="sh-view" hidden>
+    <div class="wrap sh-narrow">
+      <a class="sh-back" href="#">← 繼續選購</a>
+      <h1>結帳</h1>
+      <form id="form" class="sh-co" novalidate>
+        <div class="sh-box">
+          <h2>付款方式</h2>
+          <div class="sh-pays">
+            <label><input type="radio" name="pay" value="transfer" checked><span><b>銀行轉帳</b>宅配到府，匯款後回報後五碼</span></label>
+            <label><input type="radio" name="pay" value="cod"><span><b>貨到付款</b>宅配到府，收到貨再付現金</span></label>
+            <label><input type="radio" name="pay" value="pickup"><span><b>現場取貨付款</b>到農場取貨，現場付款</span></label>
+          </div>
+          <p id="pickupInfo" class="sh-note" hidden></p>
+        </div>
+        <div class="sh-box">
+          <h2 id="whoTitle">收件資料</h2>
+          <label class="sh-f"><span>姓名</span><input name="name" autocomplete="name" maxlength="30" required></label>
+          <label class="sh-f"><span>電話</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="例：0912345678" required></label>
+          <label class="sh-f"><span>信箱</span><input name="email" type="email" inputmode="email" autocomplete="email" maxlength="100" placeholder="查詢訂單用" required></label>
+          <label class="sh-f" id="addrRow"><span>地址</span><input name="addr" autocomplete="street-address" maxlength="120" placeholder="請填完整地址，含縣市"></label>
+          <label class="sh-f"><span>備註（可不填）</span><textarea name="note" rows="2" maxlength="200"></textarea></label>
+          <input class="sh-hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+        </div>
+        <div class="sh-box">
+          <h2>訂單明細</h2>
+          <div id="coItems"></div>
+          <div id="coSum"></div>
+          <p class="sh-note">新鮮水果屬於易腐壞的生鮮商品，不適用七日無理由退貨；收到時若有損壞或短少，請拍照儘快聯絡我們。詳見<a href="returns.html" target="_blank">退換貨政策</a>。</p>
+          <p class="sh-note">送出訂單代表同意我們使用以上資料處理這張訂單，詳見<a href="policy.html" target="_blank">隱私政策</a>。</p>
+          <p id="formErr" class="sh-err" role="alert" hidden></p>
+          <button id="submit" class="btn btn-main sh-wide" type="submit">送出訂單</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- 訂單完成／查訂單 -->
+  <section id="v-order" class="sh-view" hidden>
+    <div class="wrap sh-narrow">
+      <div id="orderCard"></div>
+      <form id="findForm" class="sh-box" novalidate>
+        <h1 class="sh-h">查訂單</h1>
+        <label class="sh-f"><span>訂單編號</span><input name="no" autocapitalize="characters" autocomplete="off" maxlength="20" placeholder="HH 開頭"></label>
+        <label class="sh-f"><span>訂購的電話或信箱</span><input name="contact" autocomplete="off" autocapitalize="none" maxlength="100"></label>
+        <p id="findErr" class="sh-err" role="alert" hidden></p>
+        <button class="btn btn-main sh-wide" type="submit">查詢</button>
+      </form>
+      <a class="sh-back" href="#">← 回到選購</a>
+    </div>
+  </section>
+</main>
+
+<button id="cartBtn" class="sh-cartbtn" type="button" aria-label="打開購物車">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.5l2.2 11h10.6l2-8H6.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9" cy="19" r="1.7" fill="currentColor"/><circle cx="17" cy="19" r="1.7" fill="currentColor"/></svg>
+  購物車<b id="cartN">0</b>
+</button>
+
+<dialog id="cart" class="sh-cart" aria-label="購物車">
+  <div class="sh-cart-in">
+    <div class="sh-dh"><h2>購物車</h2><button type="button" class="sh-x" data-close aria-label="關閉">×</button></div>
+    <div id="cartItems" class="sh-cart-list"></div>
+    <div class="sh-cart-foot"><div id="cartSum"></div><button id="goCheckout" type="button" class="btn btn-main sh-wide">前往結帳</button></div>
+  </div>
+</dialog>
+
+<dialog id="detail" class="sh-detail" aria-label="商品介紹">
+  <div class="sh-dh"><h2 id="dName"></h2><button type="button" class="sh-x" data-close aria-label="關閉">×</button></div>
+  <div id="dBody" class="sh-detail-body"></div>
+</dialog>
+
+<footer class="site-footer">
+  <svg class="footer-hills" viewBox="0 0 1440 280" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path fill="#dfe5b9" d="M0 130C110 88 230 100 360 190L420 280H0Z"/><path fill="#d3dba6" d="M800 210C930 110 1040 78 1160 96C1290 116 1370 100 1440 70V280H800Z"/><path fill="#bfccab" d="M0 222C150 218 240 92 430 92C610 92 690 176 860 186C1020 196 1130 124 1270 124C1350 124 1400 150 1440 168V280H0Z"/><g class="hill-d"><ellipse cx="400" cy="150" rx="38" ry="7.0" fill="#8ba070" opacity=".55"/><image href="img/tree.webp" x="336" y="22.1" width="128" height="129.9"/><ellipse cx="1250" cy="166" rx="38" ry="7.0" fill="#8ba070" opacity=".55"/><image href="img/tree.webp" x="1186" y="38.1" width="128" height="129.9"/><ellipse cx="830" cy="224" rx="37" ry="6.7" fill="#8ba070" opacity=".55"/><image href="img/tree.webp" x="769" y="102.2" width="122" height="123.8"/></g><g class="hill-m"><ellipse cx="540" cy="194" rx="30" ry="5.5" fill="#8ba070" opacity=".55"/><image href="img/tree.webp" x="490" y="94.6" width="100" height="101.4"/><ellipse cx="880" cy="214" rx="32" ry="5.9" fill="#8ba070" opacity=".55"/><image href="img/tree.webp" x="826" y="106.4" width="108" height="109.6"/><ellipse cx="700" cy="230" rx="34" ry="6.2" fill="#8ba070" opacity=".55"/><image href="img/tree.webp" x="644" y="118.4" width="112" height="113.6"/></g></svg>
+  <div class="wrap footer-in">
+    <div class="brand"><img src="img/favicon.png" alt="" width="44" height="44"><span>HIHI 農場</span></div>
+    <nav class="footer-nav">
+      <a href="about.html">關於我們</a>
+      <a href="returns.html">退換貨政策</a>
+      <a href="policy.html">服務條款及隱私政策</a>
+      <a href="#order">訂單查詢</a>
+    </nav>
+    <p class="copy">© <span id="year"></span> HIHI 農場</p>
+  </div>
+</footer>
+
+<script src="main.js"></script>
+<script src="shop.js?v=1217d"></script>
+</body>
+</html>

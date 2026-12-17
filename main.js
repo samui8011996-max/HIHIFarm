@@ -1,15 +1,4 @@
-// =====================================================================
-// HIHI 農場 前台
-// 購物、結帳、金流都在 Shopstore。之後商店綁好網域（例如 shop.hihifarmhoulong.com），
-// 只要改下面這一行，全站的「選購／預約」連結就會一起換。
-// =====================================================================
-const SHOP_URL = "https://www.hihifarmhoulong.com";
-
-// 有 data-shop 的連結 → 接到商店對應頁面，同一頁開啟
-document.querySelectorAll("[data-shop]").forEach(a => {
-  a.href = SHOP_URL + a.dataset.shop;
-  a.rel = "noopener";
-});
+// HIHI 農場 前台。購物、結帳在 shop.html / shop.js（2026-12-17 起取代 Shopstore）
 
 document.getElementById("year").textContent = new Date().getFullYear();
 
