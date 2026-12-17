@@ -10,7 +10,7 @@ const PICKUP = `<div class="sh-bank sh-pick"><dl>
   <dt>公休</dt><dd>週三、四、五</dd></dl>
   <p>商品備好後，我們會打電話通知您，再麻煩您過來取貨。</p></div>`;
 const MAX_QTY = 50;
-const COLD_FEE = 200;               // 黑貓冷藏運費，每張宅配訂單加一次；farm.js 也有一份，兩邊一起改
+const COLD_FEE = 200, DRY_FEE = 80;  // 黑貓運費（冷藏／常溫），每張宅配訂單加一次；farm.js 也有一份，兩邊一起改
 const PAGE_TITLE = document.title;
 
 const GROUPS = [
@@ -27,13 +27,13 @@ const GROUPS = [
     { sku: "HH-BL-06", opt: "大果 18mm 禮盒 6 盒", name: "台灣藍莓大果 18mm 禮盒組", sub: "125g × 6 盒", price: 1440, img: "gift", info: "blueberry" },
   ] },
   { id: "goods", name: "藍莓好物", text: "", items: [
-    { sku: "HH-POP-01", name: "藍莓爆薏仁", dry: true, sub: "罐裝", price: 330, was: 350, img: "pop", info: "pop" },
+    { sku: "HH-POP-02", name: "藍莓爆薏仁", dry: true, sub: "24g × 1 包", price: 69, img: "pop", info: "pop" },
   ] },
 ];
 // 商品介紹：數字 = img/desc 圖串張數，文字 = 直接顯示
 const INFO = {
   tomato: 6, blueberry: 7,
-  pop: "把台灣藍莓的酸甜，裹進香脆的爆薏仁裡，一口接一口停不下來。\n\n．台灣藍莓製成\n．烘烤爆香，口感香脆\n．罐裝有蓋，方便保存\n\n保存方式\n請放在陰涼乾燥處，避免陽光直射。開封後請蓋緊，並儘快食用。",
+  pop: "把台灣藍莓的酸甜，裹進香脆的爆薏仁裡，一口接一口停不下來。\n\n．台灣藍莓製成\n．非油炸，口感香脆\n．奶素可食\n．每包 24 公克\n\n成分\n紅薏仁、砂糖、天然發酵奶油（牛奶、奶油、乳酸菌）、椰子油、糖蜜、藍莓粉（台灣藍莓、麥芽糊精）、桑椹粉、檸檬酸、碘鹽、香料\n\n過敏提醒\n含有紅薏仁、牛奶、椰子油及其製品，生產設備也有處理堅果，過敏體質的朋友請避免食用。\n\n保存方式\n未開封請放在陰涼處，可保存 1 年，有效日期標示在包裝上。開封後請冷藏，並在 14 天內食用完畢。",
 };
 const ALL = Object.fromEntries(GROUPS.flatMap(g => g.items).map(p => [p.sku, p]));
 
@@ -56,10 +56,11 @@ const isPickup = () => picked("ship") === "pickup";
 const payCode = () => isPickup() ? (picked("pay") === "atm" ? "pickup_transfer" : "pickup") : (picked("pay") === "atm" ? "transfer" : "cod");
 
 const goods = () => lines().reduce((s, p) => s + p.price * p.qty, 0);
-const cold = () => lines().some(p => !p.dry);      // dry = 常溫商品，標價已含運費
-const fee = () => !isPickup() && cold() ? COLD_FEE : 0;
+const cold = () => lines().some(p => !p.dry);      // dry = 常溫商品；有水果就整箱走冷藏
+const homeFee = () => cold() ? COLD_FEE : DRY_FEE, feeName = () => cold() ? "冷藏運費" : "常溫運費";
+const fee = () => !isPickup() && lines().length ? homeFee() : 0;
 const total = () => goods() + fee();
-const feeTag = p => p.dry ? "含運費" : "冷藏運費另計";
+const feeTag = p => p.dry ? "常溫運費另計" : "冷藏運費另計";
 function setQty(sku, n) {
   if (n < 1) delete cart[sku]; else cart[sku] = Math.min(n, MAX_QTY);
   store.set("hihi-cart", cart);
@@ -71,23 +72,23 @@ const stepper = (sku, n) => `<span class="sh-qty" data-sku="${sku}"><button type
 function renderCart() {
   const l = lines();
   document.querySelectorAll(".cartN").forEach(b => b.textContent = l.reduce((s, p) => s + p.qty, 0));
-  $("cartItems").innerHTML = l.map(p => `<div class="sh-line"><img src="img/shop/${p.img}.webp?v=5" alt=""><div class="n">${p.name}</div>${stepper(p.sku, p.qty)}<div class="p">${money(p.price * p.qty)}</div></div>`).join("")
+  $("cartItems").innerHTML = l.map(p => `<div class="sh-line"><img src="img/shop/${p.img}.webp?v=6" alt=""><div class="n">${p.name}</div>${stepper(p.sku, p.qty)}<div class="p">${money(p.price * p.qty)}</div></div>`).join("")
     || '<p class="sh-empty">購物車還是空的，慢慢挑，喜歡的再加進來喔</p>';
-  $("cartSum").innerHTML = `<div class="sh-row t"><span>商品金額</span><span>${money(goods())}</span></div>${cold() ? `<p class="sh-note">黑貓冷藏宅配，每張訂單運費 ${money(COLD_FEE)}。<br>現場取貨免運費，結帳時可以選。</p>` : l.length ? '<p class="sh-note">已含運費</p>' : ""}`;
+  $("cartSum").innerHTML = `<div class="sh-row t"><span>商品金額</span><span>${money(goods())}</span></div>${l.length ? `<p class="sh-note">黑貓${cold() ? "冷藏" : "常溫"}宅配，每張訂單運費 ${money(homeFee())}。<br>現場取貨免運費，結帳時可以選。</p>` : ""}`;
   $("goCheckout").disabled = !l.length;
 
   $("coItems").innerHTML = l.map(p => `<div class="sh-row i"><span>${p.name} × ${p.qty}</span><span>${money(p.price * p.qty)}</span></div>`).join("");
   $("coSum").innerHTML = `<div class="sh-row"><span>取貨方式</span><span>${isPickup() ? "現場取貨" : "黑貓宅配"}</span></div>
-    <div class="sh-row"><span>${fee() ? "冷藏運費" : "運費"}</span><span>${fee() ? money(fee()) : isPickup() ? "免運費" : "已含運費"}</span></div>
+    <div class="sh-row"><span>${fee() ? feeName() : "運費"}</span><span>${fee() ? money(fee()) : "免運費"}</span></div>
     <div class="sh-row t"><span>總金額</span><span>${money(total())}</span></div>`;
-  $("homeText").textContent = cold() ? `冷藏直接寄到您家，運費 ${money(COLD_FEE)}` : "直接寄到您家，已含運費";
+  $("homeText").textContent = `${cold() ? "冷藏" : "常溫"}直接寄到您家，運費 ${money(homeFee())}`;
   $("submit").disabled = !l.length;
 }
 
 /* ---------- 商品列表 ---------- */
 $("products").innerHTML = GROUPS.map(g => `<section id="${g.id}" class="sh-group"><h2>${g.name}</h2>${g.text ? `<p>${g.text}</p>` : ""}<div class="sh-grid">${g.items.map(p => `
   <article class="sh-card">
-    <a class="sh-pic" href="#item/${p.sku}" tabindex="-1" aria-hidden="true"><img src="img/shop/${p.img}.webp?v=5" alt="" width="800" height="800" loading="lazy"></a>
+    <a class="sh-pic" href="#item/${p.sku}" tabindex="-1" aria-hidden="true"><img src="img/shop/${p.img}.webp?v=6" alt="" width="800" height="800" loading="lazy"></a>
     <div class="sh-info"><h3><a href="#item/${p.sku}">${p.name}</a></h3><small>${p.sub}</small>
       <a class="sh-more" href="#item/${p.sku}" aria-label="${p.name} 的商品介紹">商品介紹</a>
       <div class="sh-price">${money(p.price)}${p.was ? `<s>${money(p.was)}</s>` : ""}<i>${feeTag(p)}</i></div>
@@ -101,7 +102,7 @@ function showItem(p) {
   const price = `<div class="sh-price">${money(p.price)}${p.was ? `<s>${money(p.was)}</s>` : ""}<i>${feeTag(p)}</i></div>`;
   const buy = `<div class="sh-buy">${stepper("", 1)}<button type="button" class="sh-add" data-add="${p.sku}">加入購物車</button></div>`;
   $("item").innerHTML = `<div class="sh-item">
-    <img class="sh-big" src="img/shop/${p.img}.webp?v=5" alt="${p.name}" width="800" height="800">
+    <img class="sh-big" src="img/shop/${p.img}.webp?v=6" alt="${p.name}" width="800" height="800">
     <div class="sh-itext">
       <h1>${p.name}</h1>
       <p class="sub">${p.sub}</p>
@@ -109,7 +110,7 @@ function showItem(p) {
       ${g.items.length > 1 ? `<h2>選擇規格</h2><div class="sh-opts">${g.items.map(x => `<a href="#item/${x.sku}"${x === p ? ' aria-current="true"' : ""}><b>${x.opt}</b>${money(x.price)}</a>`).join("")}</div>` : ""}
       ${buy}
       <dl class="sh-how">
-        <dt>運費</dt><dd>${p.dry ? "單買已含運費" : `黑貓冷藏宅配，每張訂單 ${money(COLD_FEE)}，買多盒也只算一次；現場取貨免運費`}</dd>
+        <dt>運費</dt><dd>${p.dry ? `黑貓常溫宅配，每張訂單 ${money(DRY_FEE)}，買多包也只算一次；跟水果一起買，只收冷藏運費 ${money(COLD_FEE)}；現場取貨免運費` : `黑貓冷藏宅配，每張訂單 ${money(COLD_FEE)}，買多盒也只算一次；現場取貨免運費`}</dd>
         <dt>取貨</dt><dd>黑貓宅配到府，或到後龍「隱倉咖啡」取貨</dd>
         <dt>付款</dt><dd>ATM 轉帳、貨到付款，現場取貨也可以現場付款</dd>
       </dl>
@@ -278,7 +279,7 @@ function showOrder(o, contact, fresh, many) {
       ${o.last5 ? "" : `<p class="sh-then">${step(3)}<span>我們確認款項後，${next}。</span></p>
       <div class="sh-later"><b>還沒匯款嗎？沒關係</b>可以先關掉這個視窗，等您方便時再回來：<br>線上商店 → 查訂單 → 輸入電話或信箱</div>`}` : ""}
     <div class="sh-oi"><div class="sh-row"><span>取貨方式</span><span>${esc(o.shipName)}</span></div><div class="sh-row"><span>付款方式</span><span>${esc(o.payName)}</span></div>${o.items.map(i => `<div class="sh-row"><span>${esc(i.name)} × ${i.qty}</span><span>${money(i.price * i.qty)}</span></div>`).join("")}
-      ${o.ship === "home" ? `<div class="sh-row"><span>${o.fee ? "冷藏運費" : "運費"}</span><span>${o.fee ? money(o.fee) : "已含運費"}</span></div>` : ""}
+      ${o.ship === "home" ? `<div class="sh-row"><span>${!o.fee ? "運費" : o.items.every(i => i.sku.startsWith("HH-POP")) ? "常溫運費" : "冷藏運費"}</span><span>${o.fee ? money(o.fee) : "已含運費"}</span></div>` : ""}
       <div class="sh-row t"><span>總金額</span><span>${money(o.total)}</span></div></div>
     ${o.canCancel ? '<button type="button" class="sh-cancel" id="cancelBtn">取消這張訂單</button><p id="cancelErr" class="sh-err" role="alert" hidden></p>' : ""}
   </div>`;
