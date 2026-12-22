@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>隱倉咖啡 線上點餐｜HIHI 農場</title>
+<meta name="description" content="隱倉咖啡線上點餐：手作巴斯克、生乳酪蛋糕、窯烤披薩與咖啡茶飲。內用、外帶、事先預訂取貨。苗栗後龍農會內。">
+<meta name="theme-color" content="#111111">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" sizes="192x192" href="img/favicon.png">
+<link rel="apple-touch-icon" href="img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="cafe.css?v=1222a">
+</head>
+<body class="cafe">
+
+<header class="site-header">
+  <div class="wrap header-in">
+    <a class="brand" href="./" aria-label="HIHI 農場 首頁">
+      <img class="brand-logo" src="img/logo-web.svg" alt="HIHI 農場" width="169" height="52">
+    </a>
+    <button class="nav-toggle" aria-label="開啟選單" aria-expanded="false" aria-controls="nav"><span></span><span></span><span></span></button>
+    <nav id="nav" class="nav">
+      <a href="./#news">最新消息</a>
+      <a href="./#about">農場介紹</a>
+      <a href="picking.html">採果樂</a>
+      <a href="cafe.html" aria-current="page">隱倉咖啡</a>
+      <a class="nav-shop" href="shop.html">線上商店</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- 主視覺 -->
+  <section class="cf-hero">
+    <img class="cf-hero-bg" src="img/cafe/hero-bw.webp" alt="" aria-hidden="true">
+    <div class="wrap cf-hero-in">
+      <img class="cf-logo" src="img/cafe/logo.png" alt="隱倉" width="167" height="250">
+      <div class="cf-hero-txt">
+        <p class="cf-eyebrow">Eco Craft · Crops Local · Original Sweets</p>
+        <h1>隱倉咖啡</h1>
+        <p class="cf-lead">在地食材手作甜點、窯烤披薩與咖啡茶飲</p>
+        <ul class="cf-info">
+          <li>苗栗縣後龍鎮田心路 51 號（後龍農會內）</li>
+          <li>週六、日 10:00–17:00　週一、二 12:00–17:00　<span>週三至五公休</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 點餐 -->
+  <section id="order" class="cf-order">
+    <div class="wrap">
+      <div class="cf-modes" role="tablist" aria-label="用餐方式">
+        <button type="button" role="tab" data-mode="dine"><b>內用</b><small>Dine in</small></button>
+        <button type="button" role="tab" data-mode="take"><b>外帶</b><small>Take out</small></button>
+        <button type="button" role="tab" data-mode="pre"><b>預訂取貨</b><small>Pre-order</small></button>
+      </div>
+      <p id="cfModeNote" class="cf-mode-note"></p>
+    </div>
+
+    <nav id="cfCats" class="cf-cats" aria-label="餐點分類"><div class="wrap cf-cats-in"></div></nav>
+
+    <div class="wrap">
+      <div id="cfMenu" class="cf-menu"><p class="cf-loading">菜單載入中…</p></div>
+    </div>
+  </section>
+</main>
+
+<!-- 底部購物車列 -->
+<div id="cfBar" class="cf-bar" hidden>
+  <button type="button" class="cf-bar-btn" data-open-cart>
+    <span class="cf-bar-n"><b id="cfBarN">0</b> 項</span>
+    <span class="cf-bar-total" id="cfBarTotal">$0</span>
+    <span class="cf-bar-go">確認餐點 →</span>
+  </button>
+</div>
+
+<!-- 選規格 -->
+<dialog id="cfPick" class="cf-sheet" aria-labelledby="cfPickName">
+  <form method="dialog" class="cf-sheet-in" id="cfPickForm">
+    <button class="cf-x" value="cancel" aria-label="關閉">×</button>
+    <div id="cfPickBody"></div>
+  </form>
+</dialog>
+
+<!-- 購物車 / 送單 -->
+<dialog id="cfCart" class="cf-sheet" aria-labelledby="cfCartTitle">
+  <div class="cf-sheet-in">
+    <button class="cf-x" type="button" data-close aria-label="關閉">×</button>
+    <h2 id="cfCartTitle">確認餐點</h2>
+    <div id="cfLines" class="cf-lines"></div>
+    <form id="cfForm" class="cf-form" novalidate>
+      <div id="cfFields"></div>
+      <label class="cf-field cf-note-field"><span>備註</span><textarea name="note" rows="2" maxlength="200" placeholder="例如：餐具不用、晚點上飲料"></textarea></label>
+      <p id="cfErr" class="cf-err" role="alert" hidden></p>
+      <button type="submit" class="cf-submit" id="cfSubmit">送出訂單</button>
+      <p class="cf-pay" id="cfPay"></p>
+    </form>
+  </div>
+</dialog>
+
+<!-- 送單完成 -->
+<dialog id="cfDone" class="cf-sheet cf-done">
+  <div class="cf-sheet-in" id="cfDoneBody"></div>
+</dialog>
+
+<footer class="cf-footer">
+  <div class="wrap cf-footer-in">
+    <img src="img/cafe/logo.png" alt="隱倉" width="40" height="60">
+    <p>隱倉咖啡　苗栗縣後龍鎮田心路 51 號（後龍農會內）<br>週六、日 10:00–17:00　週一、二 12:00–17:00　週三至五公休</p>
+    <p class="copy">© <span id="year"></span> HIHI 農場・隱倉</p>
+  </div>
+</footer>
+
+<script src="main.js"></script>
+<script src="cafe.js?v=1222a"></script>
+</body>
+</html>
