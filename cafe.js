@@ -130,7 +130,7 @@ function watchCats() {
     const vis = es.filter(e => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
     if (!vis) return;
     links.forEach(a => a.classList.toggle("on", a.dataset.cat === vis.target.id.slice(4)));
-  }, { rootMargin: "-140px 0px -55% 0px" });
+  }, { rootMargin: "-70px 0px -55% 0px" });
   document.querySelectorAll(".cf-sec").forEach(s => catObs.observe(s));
   links[0].classList.add("on");
 }
@@ -388,6 +388,7 @@ function showRecent() {
 // 回到這一頁超過 2 分鐘就重抓菜單（今天的蛋糕可能賣完了）
 document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - menuAt > 120000) loadMenu(); });
 
+$("year").textContent = new Date().getFullYear();
 render();
 showRecent();
 loadMenu();
