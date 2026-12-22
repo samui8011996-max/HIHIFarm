@@ -9,6 +9,7 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": 
 const money = n => "$" + Number(n).toLocaleString("en-US");
 const WEEK = "日一二三四五六";
 
+const SUPPLY = ["cake", "pizza", "drink"];   // 店內供應由後台切 有／沒有／售完
 const CATS = [
   { id: "cake", name: { shop: "今日蛋糕", pre: "蛋糕" }, en: "Cakes" },
   { id: "gift", name: { shop: "禮盒", pre: "禮盒" }, en: "Gift Box" },
@@ -41,10 +42,10 @@ const byId = id => menu.items.find(i => i.id === id);
 // 這個模式看得到的品項；今日蛋糕只在店內模式限制
 function visible(it) {
   if (shopMode() ? it.where === "pre" : it.where === "shop") return false;
-  if (shopMode() && it.cat === "cake") return menu.today.ids.includes(it.id);
+  if (shopMode() && SUPPLY.includes(it.cat)) return menu.today.ids.includes(it.id);   // 店內供應:後台關掉的就不顯示
   return true;
 }
-const soldOut = it => shopMode() && it.cat === "cake" && menu.today.sold.includes(it.id);
+const soldOut = it => shopMode() && SUPPLY.includes(it.cat) && menu.today.sold.includes(it.id);
 
 async function loadMenu() {
   try {
