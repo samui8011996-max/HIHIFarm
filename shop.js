@@ -21,10 +21,10 @@ const GROUPS = [
     { sku: "HH-TM-20", opt: "20 盒（團購組）", name: "陽光小番茄 20 盒", sub: "團購組，共約 12 公斤", price: 3000, img: "tomato-20", dry: true, info: "tomato" },
   ] },
   { id: "blueberry", name: "台灣藍莓", text: "等藍莓在樹上轉色熟成，我們才採收，每盒 125 克。", items: [
-    { sku: "HH-BB-01", opt: "鮮果 1 盒", name: "台灣藍莓鮮果", sub: "125g × 1 盒", price: 200, img: "blueberry", info: "blueberry" },
-    { sku: "HH-BB-06", opt: "鮮果禮盒 6 盒", name: "台灣藍莓鮮果 禮盒組", sub: "125g × 6 盒", price: 1200, img: "gift", info: "blueberry" },
-    { sku: "HH-BL-01", opt: "大果 18mm 1 盒", name: "台灣藍莓大果 18mm", sub: "125g × 1 盒", price: 240, img: "blueberry-l", info: "blueberry" },
-    { sku: "HH-BL-06", opt: "大果 18mm 禮盒 6 盒", name: "台灣藍莓大果 18mm 禮盒組", sub: "125g × 6 盒", price: 1440, img: "gift", info: "blueberry" },
+    { sku: "HH-BB-01", opt: "鮮果 1 盒", name: "台灣藍莓鮮果", sub: "125g × 1 盒", price: 200, img: "blueberry", info: "blueberry", pre: true },
+    { sku: "HH-BB-06", opt: "鮮果禮盒 6 盒", name: "台灣藍莓鮮果 禮盒組", sub: "125g × 6 盒", price: 1200, img: "gift", info: "blueberry", pre: true },
+    { sku: "HH-BL-01", opt: "大果 18mm 1 盒", name: "台灣藍莓大果 18mm", sub: "125g × 1 盒", price: 240, img: "blueberry-l", info: "blueberry", pre: true },
+    { sku: "HH-BL-06", opt: "大果 18mm 禮盒 6 盒", name: "台灣藍莓大果 18mm 禮盒組", sub: "125g × 6 盒", price: 1440, img: "gift", info: "blueberry", pre: true },
   ] },
   { id: "goods", name: "藍莓好物", text: "", items: [
     { sku: "HH-POP-02", opt: "1 包", name: "藍莓爆薏仁", dry: true, cvs: true, sub: "24g × 1 包", price: 69, img: "pop", info: "pop" },
@@ -61,6 +61,8 @@ const payCode = () => isCvs() ? "cvs_transfer" : isPickup() ? (picked("pay") ===
 const goods = () => lines().reduce((s, p) => s + p.price * p.qty, 0);
 const cold = () => lines().some(p => !p.dry);      // dry = 常溫商品（番茄、爆薏仁）；有藍莓就整箱走冷藏
 const cvsOk = () => lines().every(p => p.cvs);
+const PRE = "藍莓是預購商品，會依果實成熟狀況，按訂單順序出貨";   // pre: true = 預購；混買的其他商品等藍莓一起出
+const preNote = () => lines().some(p => p.pre) ? `<p class="sh-note sh-prenote">${PRE}${lines().some(p => !p.pre) ? "。同一張訂單的其他商品，會等藍莓好了一起出貨" : ""}。</p>` : "";
 const homeFee = () => cold() ? COLD_FEE : DRY_FEE, feeName = () => isCvs() ? "超商運費" : cold() ? "冷藏運費" : "常溫運費";
 const fee = () => isPickup() || !lines().length ? 0 : isCvs() ? CVS_FEE : homeFee();
 const total = () => goods() + fee();
@@ -80,13 +82,13 @@ function renderCart() {
   document.querySelectorAll(".cartN").forEach(b => b.textContent = l.reduce((s, p) => s + p.qty, 0));
   $("cartItems").innerHTML = l.map(p => `<div class="sh-line"><img src="img/shop/${p.img}.webp?v=10" alt=""><div class="n">${p.name}</div>${stepper(p.sku, p.qty)}<div class="p">${money(p.price * p.qty)}</div></div>`).join("")
     || '<p class="sh-empty">購物車還是空的，慢慢挑，喜歡的再加進來喔</p>';
-  $("cartSum").innerHTML = `<div class="sh-row t"><span>商品金額</span><span>${money(goods())}</span></div>${l.length ? `<p class="sh-note">黑貓${cold() ? "冷藏" : "常溫"}宅配，每張訂單運費 ${money(homeFee())}。<br>${cvsOk() ? `7-11、全家取貨，運費 ${money(CVS_FEE)}。<br>` : ""}現場取貨免運費，結帳時可以選。</p>` : ""}`;
+  $("cartSum").innerHTML = `<div class="sh-row t"><span>商品金額</span><span>${money(goods())}</span></div>${l.length ? `<p class="sh-note">黑貓${cold() ? "冷藏" : "常溫"}宅配，每張訂單運費 ${money(homeFee())}。<br>${cvsOk() ? `7-11、全家取貨，運費 ${money(CVS_FEE)}。<br>` : ""}現場取貨免運費，結帳時可以選。</p>` : ""}${preNote()}`;
   $("goCheckout").disabled = !l.length;
 
   $("coItems").innerHTML = l.map(p => `<div class="sh-row i"><span>${p.name} × ${p.qty}</span><span>${money(p.price * p.qty)}</span></div>`).join("");
   $("coSum").innerHTML = `<div class="sh-row"><span>取貨方式</span><span>${isPickup() ? "現場取貨" : isCvs() ? form.elements.cvs.value + " 取貨" : "黑貓宅配"}</span></div>
     <div class="sh-row"><span>${fee() ? feeName() : "運費"}</span><span>${fee() ? money(fee()) : "免運費"}</span></div>
-    <div class="sh-row t"><span>總金額</span><span>${money(total())}</span></div>`;
+    <div class="sh-row t"><span>總金額</span><span>${money(total())}</span></div>${preNote()}`;
   $("homeText").textContent = `${cold() ? "冷藏" : "常溫"}直接寄到您家，運費 ${money(homeFee())}`;
   $("cvsText").textContent = `7-11 或全家，運費 ${money(CVS_FEE)}，需先轉帳`;
   $("submit").disabled = !l.length;
@@ -96,7 +98,7 @@ function renderCart() {
 $("products").innerHTML = GROUPS.map(g => `<section id="${g.id}" class="sh-group"><h2>${g.name}</h2>${g.text ? `<p>${g.text}</p>` : ""}<div class="sh-grid">${g.items.map(p => `
   <article class="sh-card">
     <a class="sh-pic" href="#item/${p.sku}" tabindex="-1" aria-hidden="true"><img src="img/shop/${p.img}.webp?v=10" alt="" width="800" height="800" loading="lazy"></a>
-    <div class="sh-info"><h3><a href="#item/${p.sku}">${p.name}</a></h3><small>${p.sub}</small>
+    <div class="sh-info"><h3>${p.pre ? `<span class="sh-pre">預購</span>` : ""}<a href="#item/${p.sku}">${p.name}</a></h3><small>${p.sub}</small>
       <a class="sh-more" href="#item/${p.sku}" aria-label="${p.name} 的商品介紹">商品介紹</a>
       <div class="sh-price">${money(p.price)}${p.was ? `<s>${money(p.was)}</s>` : ""}<i>${feeTag(p)}</i></div>
       <div class="sh-buy">${stepper("", 1)}<button type="button" class="sh-add" data-add="${p.sku}">加入購物車</button></div>
@@ -111,14 +113,15 @@ function showItem(p) {
   $("item").innerHTML = `<div class="sh-item">
     <img class="sh-big" src="img/shop/${p.img}.webp?v=10" alt="${p.name}" width="800" height="800">
     <div class="sh-itext">
-      <h1>${p.name}</h1>
+      <h1>${p.pre ? `<span class="sh-pre">預購</span>` : ""}${p.name}</h1>
       <p class="sub">${p.sub}</p>
       ${price}
       ${g.items.length > 1 ? `<h2>選擇規格</h2><div class="sh-opts">${g.items.map(x => `<a href="#item/${x.sku}"${x === p ? ' aria-current="true"' : ""}><b>${x.opt}</b>${money(x.price)}</a>`).join("")}</div>` : ""}
       ${buy}
       <dl class="sh-how">
+        ${p.pre ? `<dt>出貨</dt><dd>預購商品，會依果實成熟狀況，按訂單順序出貨；跟其他商品一起買，會等藍莓好了一起出貨</dd>` : ""}
         <dt>運費</dt><dd>${p.dry ? `黑貓常溫宅配 ${money(DRY_FEE)}${p.cvs ? `、超商取貨 ${money(CVS_FEE)}` : ""}，每張訂單只算一次；跟藍莓一起買，只收冷藏運費 ${money(COLD_FEE)}；現場取貨免運費` : `黑貓冷藏宅配，每張訂單 ${money(COLD_FEE)}，買多盒也只算一次；現場取貨免運費`}</dd>
-        <dt>取貨</dt><dd>黑貓宅配到府${p.dry ? "、7-11 或全家取貨" : ""}，或到後龍「隱倉咖啡」取貨</dd>
+        <dt>取貨</dt><dd>黑貓宅配到府${p.cvs ? "、7-11 或全家取貨" : ""}，或到後龍「隱倉咖啡」取貨</dd>
         <dt>付款</dt><dd>ATM 轉帳、貨到付款，現場取貨也可以現場付款</dd>
       </dl>
     </div></div>

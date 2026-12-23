@@ -18,6 +18,8 @@
 .sh-pic:hover img { scale: 1.04; }
 .sh-info { display: flex; flex-direction: column; flex: 1; padding: 16px 18px 18px; }
 .sh-info h3 { font-size: 19px; margin: 0; }
+.sh-pre { display: inline-block; margin-right: 8px; padding: 0 10px; border-radius: 99px; background: var(--orange); color: #fff; font-size: .72em; font-weight: 500; line-height: 1.75; vertical-align: .12em; letter-spacing: .05em; }
+.sh-prenote { padding: 10px 14px; border-radius: 12px; background: #fdf0e3; color: #7a4a1f; }
 .sh-info small { color: var(--text); font-size: 14px; line-height: 1.6; }
 .sh-more { align-self: flex-start; padding: 4px 0; border: 0; background: none; font: inherit; font-size: 14px; color: var(--purple); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .sh-price { margin: auto 0 12px; padding-top: 8px; font-size: 26px; font-weight: 700; color: var(--deep); line-height: 1.3; }
