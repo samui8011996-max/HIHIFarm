@@ -13,12 +13,19 @@
 .sh-group > p { margin: 0 0 18px; font-size: 16px; }
 .sh-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
 .sh-card { display: flex; flex-direction: column; background: #fff; border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); }
-.sh-pic { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; overflow: hidden; }
+.sh-pic { position: relative; display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; overflow: hidden; }
 .sh-pic img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; transition: scale .4s; }
 .sh-pic:hover img { scale: 1.04; }
 .sh-info { display: flex; flex-direction: column; flex: 1; padding: 16px 18px 18px; }
 .sh-info h3 { font-size: 19px; margin: 0; }
 .sh-pre { display: inline-block; margin-right: 8px; padding: 0 10px; border-radius: 99px; background: var(--orange); color: #fff; font-size: .72em; font-weight: 500; line-height: 1.75; vertical-align: .12em; letter-spacing: .05em; }
+/* 預購膠帶：斜貼在圖片右上角 */
+.sh-tape { position: absolute; z-index: 2; top: 22px; right: -34px; width: 150px; padding: 5px 0 6px; transform: rotate(38deg); text-align: center; color: #fff; font-family: "Huninn", "Noto Sans TC", sans-serif; font-size: 17px; letter-spacing: .18em; text-indent: .18em;
+  background: rgba(238, 154, 86, .93); box-shadow: 0 3px 8px rgba(64, 56, 95, .22);
+  clip-path: polygon(0 0, 3% 12%, 0 25%, 3% 37%, 0 50%, 3% 62%, 0 75%, 3% 87%, 0 100%, 100% 100%, 97% 87%, 100% 75%, 97% 62%, 100% 50%, 97% 37%, 100% 25%, 97% 12%, 100% 0);
+  background-image: repeating-linear-gradient(90deg, rgba(255,255,255,.12) 0 6px, transparent 6px 12px); pointer-events: none; }
+.sh-bigbox { position: relative; overflow: hidden; border-radius: var(--radius); align-self: start; }
+.sh-bigbox .sh-tape { top: 34px; right: -44px; width: 210px; font-size: 22px; padding: 7px 0 8px; }
 .sh-prenote { padding: 10px 14px; border-radius: 12px; background: #fdf0e3; color: #7a4a1f; }
 .sh-info small { color: var(--text); font-size: 14px; line-height: 1.6; }
 .sh-more { align-self: flex-start; padding: 4px 0; border: 0; background: none; font: inherit; font-size: 14px; color: var(--purple); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }

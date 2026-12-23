@@ -97,8 +97,8 @@ function renderCart() {
 /* ---------- 商品列表 ---------- */
 $("products").innerHTML = GROUPS.map(g => `<section id="${g.id}" class="sh-group"><h2>${g.name}</h2>${g.text ? `<p>${g.text}</p>` : ""}<div class="sh-grid">${g.items.map(p => `
   <article class="sh-card">
-    <a class="sh-pic" href="#item/${p.sku}" tabindex="-1" aria-hidden="true"><img src="img/shop/${p.img}.webp?v=10" alt="" width="800" height="800" loading="lazy"></a>
-    <div class="sh-info"><h3>${p.pre ? `<span class="sh-pre">預購</span>` : ""}<a href="#item/${p.sku}">${p.name}</a></h3><small>${p.sub}</small>
+    <a class="sh-pic" href="#item/${p.sku}" tabindex="-1" aria-hidden="true">${p.pre ? `<span class="sh-tape">預購中</span>` : ""}<img src="img/shop/${p.img}.webp?v=10" alt="" width="800" height="800" loading="lazy"></a>
+    <div class="sh-info"><h3><a href="#item/${p.sku}">${p.name}</a></h3><small>${p.sub}</small>
       <a class="sh-more" href="#item/${p.sku}" aria-label="${p.name} 的商品介紹">商品介紹</a>
       <div class="sh-price">${money(p.price)}${p.was ? `<s>${money(p.was)}</s>` : ""}<i>${feeTag(p)}</i></div>
       <div class="sh-buy">${stepper("", 1)}<button type="button" class="sh-add" data-add="${p.sku}">加入購物車</button></div>
@@ -111,7 +111,7 @@ function showItem(p) {
   const price = `<div class="sh-price">${money(p.price)}${p.was ? `<s>${money(p.was)}</s>` : ""}<i>${feeTag(p)}</i></div>`;
   const buy = `<div class="sh-buy">${stepper("", 1)}<button type="button" class="sh-add" data-add="${p.sku}">加入購物車</button></div>`;
   $("item").innerHTML = `<div class="sh-item">
-    <img class="sh-big" src="img/shop/${p.img}.webp?v=10" alt="${p.name}" width="800" height="800">
+    <div class="sh-bigbox">${p.pre ? `<span class="sh-tape">預購中</span>` : ""}<img class="sh-big" src="img/shop/${p.img}.webp?v=10" alt="${p.name}" width="800" height="800"></div>
     <div class="sh-itext">
       <h1>${p.pre ? `<span class="sh-pre">預購</span>` : ""}${p.name}</h1>
       <p class="sub">${p.sub}</p>
