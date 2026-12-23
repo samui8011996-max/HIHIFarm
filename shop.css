@@ -19,13 +19,13 @@
 .sh-info { display: flex; flex-direction: column; flex: 1; padding: 16px 18px 18px; }
 .sh-info h3 { font-size: 19px; margin: 0; }
 .sh-pre { display: inline-block; margin-right: 8px; padding: 0 10px; border-radius: 99px; background: var(--orange); color: #fff; font-size: .72em; font-weight: 500; line-height: 1.75; vertical-align: .12em; letter-spacing: .05em; }
-/* 預購膠帶：斜貼在圖片右上角 */
-.sh-tape { position: absolute; z-index: 2; top: 22px; right: -34px; width: 150px; padding: 5px 0 6px; transform: rotate(38deg); text-align: center; color: #fff; font-family: "Huninn", "Noto Sans TC", sans-serif; font-size: 17px; letter-spacing: .18em; text-indent: .18em;
-  background: rgba(238, 154, 86, .93); box-shadow: 0 3px 8px rgba(64, 56, 95, .22);
-  clip-path: polygon(0 0, 3% 12%, 0 25%, 3% 37%, 0 50%, 3% 62%, 0 75%, 3% 87%, 0 100%, 100% 100%, 97% 87%, 100% 75%, 97% 62%, 100% 50%, 97% 37%, 100% 25%, 97% 12%, 100% 0);
-  background-image: repeating-linear-gradient(90deg, rgba(255,255,255,.12) 0 6px, transparent 6px 12px); pointer-events: none; }
+/* 預購膠帶：牛皮紙膠帶，斜貼在圖片左上角的字卡上 */
+.sh-pic, .sh-bigbox { container-type: inline-size; }
+.sh-tape { position: absolute; z-index: 2; left: 14cqw; top: 3.5cqw; width: 34cqw; padding: 1.6cqw 0 1.8cqw; transform: rotate(32deg); text-align: center; color: #5a3e22; font-family: "Huninn", "Noto Sans TC", sans-serif; font-size: 6.4cqw; line-height: 1.2; letter-spacing: .14em; text-indent: .14em;
+  background: #d2ac7c; box-shadow: 0 .6cqw 1.6cqw rgba(60, 40, 20, .28);
+  background-image: repeating-linear-gradient(98deg, rgba(255,255,255,.08) 0 .5cqw, transparent .5cqw 1.6cqw), repeating-linear-gradient(8deg, rgba(90,60,30,.10) 0 .3cqw, transparent .3cqw 1.1cqw), linear-gradient(180deg, rgba(255,255,255,.18), rgba(0,0,0,.06));
+  clip-path: polygon(0 4%, 2% 18%, 0 33%, 2.5% 49%, .5% 63%, 2% 79%, 0 96%, 100% 100%, 98% 84%, 100% 68%, 97.5% 52%, 99.5% 37%, 98% 20%, 100% 0); pointer-events: none; }
 .sh-bigbox { position: relative; overflow: hidden; border-radius: var(--radius); align-self: start; }
-.sh-bigbox .sh-tape { top: 34px; right: -44px; width: 210px; font-size: 22px; padding: 7px 0 8px; }
 .sh-prenote { padding: 10px 14px; border-radius: 12px; background: #fdf0e3; color: #7a4a1f; }
 .sh-info small { color: var(--text); font-size: 14px; line-height: 1.6; }
 .sh-more { align-self: flex-start; padding: 4px 0; border: 0; background: none; font: inherit; font-size: 14px; color: var(--purple); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
