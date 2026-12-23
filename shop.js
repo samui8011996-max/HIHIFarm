@@ -15,10 +15,10 @@ const PAGE_TITLE = document.title;
 
 const GROUPS = [
   { id: "tomato", name: "陽光小番茄", text: "農場現採的小番茄，每盒約 600 克。", items: [
-    { sku: "HH-TM-01", opt: "1 盒", name: "陽光小番茄 1 盒", sub: "約 600 克", price: 250, img: "tomato-1", info: "tomato" },
-    { sku: "HH-TM-02", opt: "2 盒", name: "陽光小番茄 2 盒", sub: "共約 1.2 公斤", price: 400, img: "tomato-2", info: "tomato" },
-    { sku: "HH-TM-04", opt: "4 盒", name: "陽光小番茄 4 盒", sub: "共約 2.4 公斤", price: 750, img: "tomato-4", info: "tomato" },
-    { sku: "HH-TM-20", opt: "20 盒（團購組）", name: "陽光小番茄 20 盒", sub: "團購組，共約 12 公斤", price: 3000, img: "tomato-20", info: "tomato" },
+    { sku: "HH-TM-01", opt: "1 盒", name: "陽光小番茄 1 盒", sub: "約 600 克", price: 250, img: "tomato-1", dry: true, info: "tomato" },
+    { sku: "HH-TM-02", opt: "2 盒", name: "陽光小番茄 2 盒", sub: "共約 1.2 公斤", price: 400, img: "tomato-2", dry: true, info: "tomato" },
+    { sku: "HH-TM-04", opt: "4 盒", name: "陽光小番茄 4 盒", sub: "共約 2.4 公斤", price: 750, img: "tomato-4", dry: true, info: "tomato" },
+    { sku: "HH-TM-20", opt: "20 盒（團購組）", name: "陽光小番茄 20 盒", sub: "團購組，共約 12 公斤", price: 3000, img: "tomato-20", dry: true, info: "tomato" },
   ] },
   { id: "blueberry", name: "台灣藍莓", text: "等藍莓在樹上轉色熟成，我們才採收，每盒 125 克。", items: [
     { sku: "HH-BB-01", opt: "鮮果 1 盒", name: "台灣藍莓鮮果", sub: "125g × 1 盒", price: 200, img: "blueberry", info: "blueberry" },
@@ -27,8 +27,8 @@ const GROUPS = [
     { sku: "HH-BL-06", opt: "大果 18mm 禮盒 6 盒", name: "台灣藍莓大果 18mm 禮盒組", sub: "125g × 6 盒", price: 1440, img: "gift", info: "blueberry" },
   ] },
   { id: "goods", name: "藍莓好物", text: "", items: [
-    { sku: "HH-POP-02", opt: "1 包", name: "藍莓爆薏仁", dry: true, sub: "24g × 1 包", price: 69, img: "pop", info: "pop" },
-    { sku: "HH-POP-05", opt: "5 包", name: "藍莓爆薏仁 5 包", dry: true, sub: "24g × 5 包，平均一包 $60", price: 300, was: 345, img: "pop-5", info: "pop" },
+    { sku: "HH-POP-02", opt: "1 包", name: "藍莓爆薏仁", dry: true, cvs: true, sub: "24g × 1 包", price: 69, img: "pop", info: "pop" },
+    { sku: "HH-POP-05", opt: "5 包", name: "藍莓爆薏仁 5 包", dry: true, cvs: true, sub: "24g × 5 包，平均一包 $60", price: 300, was: 345, img: "pop-5", info: "pop" },
   ] },
 ];
 // 商品介紹：數字 = img/desc 圖串張數，文字 = 直接顯示
@@ -55,11 +55,12 @@ const lines = () => Object.keys(ALL).filter(s => cart[s]).map(s => ({ ...ALL[s],
 const picked = n => document.querySelector(`[name="${n}"]:checked`).value;
 const isPickup = () => picked("ship") === "pickup";
 // 取貨 + 付款 → 後端的代號(farm.js 的 PAYS)
-const isCvs = () => picked("ship") === "cvs";  // 超商取貨：只有常溫商品能選、只能先轉帳
+const isCvs = () => picked("ship") === "cvs";  // 超商取貨：只有爆薏仁（cvs: true）能選、只能先轉帳
 const payCode = () => isCvs() ? "cvs_transfer" : isPickup() ? (picked("pay") === "atm" ? "pickup_transfer" : "pickup") : (picked("pay") === "atm" ? "transfer" : "cod");
 
 const goods = () => lines().reduce((s, p) => s + p.price * p.qty, 0);
-const cold = () => lines().some(p => !p.dry);      // dry = 常溫商品；有水果就整箱走冷藏
+const cold = () => lines().some(p => !p.dry);      // dry = 常溫商品（番茄、爆薏仁）；有藍莓就整箱走冷藏
+const cvsOk = () => lines().every(p => p.cvs);
 const homeFee = () => cold() ? COLD_FEE : DRY_FEE, feeName = () => isCvs() ? "超商運費" : cold() ? "冷藏運費" : "常溫運費";
 const fee = () => isPickup() || !lines().length ? 0 : isCvs() ? CVS_FEE : homeFee();
 const total = () => goods() + fee();
@@ -74,12 +75,12 @@ const stepper = (sku, n) => `<span class="sh-qty" data-sku="${sku}"><button type
 
 function renderCart() {
   const l = lines();
-  $("cvsOpt").hidden = cold();
-  if (cold() && isCvs()) { form.querySelector('[name="ship"][value="home"]').checked = true; onPay(); return; }   // 加了水果就不能超商取貨
+  $("cvsOpt").hidden = !cvsOk();
+  if (!cvsOk() && isCvs()) { form.querySelector('[name="ship"][value="home"]').checked = true; onPay(); return; }   // 加了爆薏仁以外的商品就不能超商取貨
   document.querySelectorAll(".cartN").forEach(b => b.textContent = l.reduce((s, p) => s + p.qty, 0));
   $("cartItems").innerHTML = l.map(p => `<div class="sh-line"><img src="img/shop/${p.img}.webp?v=10" alt=""><div class="n">${p.name}</div>${stepper(p.sku, p.qty)}<div class="p">${money(p.price * p.qty)}</div></div>`).join("")
     || '<p class="sh-empty">購物車還是空的，慢慢挑，喜歡的再加進來喔</p>';
-  $("cartSum").innerHTML = `<div class="sh-row t"><span>商品金額</span><span>${money(goods())}</span></div>${l.length ? `<p class="sh-note">黑貓${cold() ? "冷藏" : "常溫"}宅配，每張訂單運費 ${money(homeFee())}。<br>${cold() ? "" : `7-11、全家取貨，運費 ${money(CVS_FEE)}。<br>`}現場取貨免運費，結帳時可以選。</p>` : ""}`;
+  $("cartSum").innerHTML = `<div class="sh-row t"><span>商品金額</span><span>${money(goods())}</span></div>${l.length ? `<p class="sh-note">黑貓${cold() ? "冷藏" : "常溫"}宅配，每張訂單運費 ${money(homeFee())}。<br>${cvsOk() ? `7-11、全家取貨，運費 ${money(CVS_FEE)}。<br>` : ""}現場取貨免運費，結帳時可以選。</p>` : ""}`;
   $("goCheckout").disabled = !l.length;
 
   $("coItems").innerHTML = l.map(p => `<div class="sh-row i"><span>${p.name} × ${p.qty}</span><span>${money(p.price * p.qty)}</span></div>`).join("");
@@ -116,7 +117,7 @@ function showItem(p) {
       ${g.items.length > 1 ? `<h2>選擇規格</h2><div class="sh-opts">${g.items.map(x => `<a href="#item/${x.sku}"${x === p ? ' aria-current="true"' : ""}><b>${x.opt}</b>${money(x.price)}</a>`).join("")}</div>` : ""}
       ${buy}
       <dl class="sh-how">
-        <dt>運費</dt><dd>${p.dry ? `黑貓常溫宅配 ${money(DRY_FEE)}、超商取貨 ${money(CVS_FEE)}，每張訂單只算一次；跟水果一起買，只收冷藏運費 ${money(COLD_FEE)}；現場取貨免運費` : `黑貓冷藏宅配，每張訂單 ${money(COLD_FEE)}，買多盒也只算一次；現場取貨免運費`}</dd>
+        <dt>運費</dt><dd>${p.dry ? `黑貓常溫宅配 ${money(DRY_FEE)}${p.cvs ? `、超商取貨 ${money(CVS_FEE)}` : ""}，每張訂單只算一次；跟藍莓一起買，只收冷藏運費 ${money(COLD_FEE)}；現場取貨免運費` : `黑貓冷藏宅配，每張訂單 ${money(COLD_FEE)}，買多盒也只算一次；現場取貨免運費`}</dd>
         <dt>取貨</dt><dd>黑貓宅配到府${p.dry ? "、7-11 或全家取貨" : ""}，或到後龍「隱倉咖啡」取貨</dd>
         <dt>付款</dt><dd>ATM 轉帳、貨到付款，現場取貨也可以現場付款</dd>
       </dl>
@@ -295,7 +296,7 @@ function showOrder(o, contact, fresh, many) {
       ${o.last5 ? "" : `<p class="sh-then">${step(3)}<span>我們確認款項後，${next}。</span></p>
       <div class="sh-later"><b>還沒匯款嗎？沒關係</b>可以先關掉這個視窗，等您方便時再回來：<br>線上商店 → 查訂單 → 輸入電話或信箱</div>`}` : ""}
     <div class="sh-oi"><div class="sh-row"><span>取貨方式</span><span>${esc(o.shipName)}</span></div><div class="sh-row"><span>付款方式</span><span>${esc(o.payName)}</span></div>${o.items.map(i => `<div class="sh-row"><span>${esc(i.name)} × ${i.qty}</span><span>${money(i.price * i.qty)}</span></div>`).join("")}
-      ${o.ship !== "pickup" ? `<div class="sh-row"><span>${!o.fee ? "運費" : o.ship === "cvs" ? "超商運費" : o.items.every(i => i.sku.startsWith("HH-POP")) ? "常溫運費" : "冷藏運費"}</span><span>${o.fee ? money(o.fee) : "已含運費"}</span></div>` : ""}
+      ${o.ship !== "pickup" ? `<div class="sh-row"><span>${!o.fee ? "運費" : o.ship === "cvs" ? "超商運費" : o.fee === COLD_FEE ? "冷藏運費" : "常溫運費"}</span><span>${o.fee ? money(o.fee) : "已含運費"}</span></div>` : ""}
       <div class="sh-row t"><span>總金額</span><span>${money(o.total)}</span></div></div>
     ${o.canCancel ? '<button type="button" class="sh-cancel" id="cancelBtn">取消這張訂單</button><p id="cancelErr" class="sh-err" role="alert" hidden></p>' : ""}
   </div>`;
