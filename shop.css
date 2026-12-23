@@ -19,10 +19,10 @@
 .sh-info { display: flex; flex-direction: column; flex: 1; padding: 16px 18px 18px; }
 .sh-info h3 { font-size: 19px; margin: 0; }
 .sh-pre { display: inline-block; margin-right: 8px; padding: 0 10px; border-radius: 99px; background: var(--orange); color: #fff; font-size: .72em; font-weight: 500; line-height: 1.75; vertical-align: .12em; letter-spacing: .05em; }
-/* 預購膠帶：牛皮紙膠帶，斜貼在圖片左上角的字卡上 */
+/* 預購膠帶：牛皮紙膠帶，斜貼在圖片右上角 */
 .sh-pic, .sh-bigbox { container-type: inline-size; }
-.sh-tape { position: absolute; z-index: 2; left: 14cqw; top: 3.5cqw; width: 34cqw; padding: 1.6cqw 0 1.8cqw; transform: rotate(32deg); text-align: center; color: #5a3e22; font-family: "Huninn", "Noto Sans TC", sans-serif; font-size: 6.4cqw; line-height: 1.2; letter-spacing: .14em; text-indent: .14em;
-  background: #d2ac7c; box-shadow: 0 .6cqw 1.6cqw rgba(60, 40, 20, .28);
+.sh-tape { position: absolute; z-index: 2; right: -16cqw; top: 9cqw; width: 66cqw; padding: 2.4cqw 0 2.6cqw; transform: rotate(41deg); text-align: center; color: #4a2f17; font-family: "Huninn", "Noto Sans TC", sans-serif; font-size: 7.6cqw; font-weight: 700; line-height: 1.2; letter-spacing: .14em; text-indent: .14em;
+  background: #c99a62; box-shadow: 0 .8cqw 2cqw rgba(40, 25, 10, .45);
   background-image: repeating-linear-gradient(98deg, rgba(255,255,255,.08) 0 .5cqw, transparent .5cqw 1.6cqw), repeating-linear-gradient(8deg, rgba(90,60,30,.10) 0 .3cqw, transparent .3cqw 1.1cqw), linear-gradient(180deg, rgba(255,255,255,.18), rgba(0,0,0,.06));
   clip-path: polygon(0 4%, 2% 18%, 0 33%, 2.5% 49%, .5% 63%, 2% 79%, 0 96%, 100% 100%, 98% 84%, 100% 68%, 97.5% 52%, 99.5% 37%, 98% 20%, 100% 0); pointer-events: none; }
 .sh-bigbox { position: relative; overflow: hidden; border-radius: var(--radius); align-self: start; }
