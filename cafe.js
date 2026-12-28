@@ -382,7 +382,7 @@ function showRecent() {
   let el = document.querySelector(".cf-recent");
   if (!o) { el?.remove(); return; }
   if (!el) { el = document.createElement("button"); el.type = "button"; el.className = "cf-recent"; $("cfModeNote").after(el); }
-  el.innerHTML = `剛剛的訂單 <b>No.${esc(o.no)}</b>　${esc(o.status)} →`;
+  el.innerHTML = `<span class="cf-recent-t"><small>剛剛的訂單</small><b>No.${esc(o.no)}</b></span><span class="cf-recent-s">${esc(o.status)}</span><span class="cf-recent-go">查看訂單 →</span>`;
   el.onclick = () => showDone(o);
 }
 
