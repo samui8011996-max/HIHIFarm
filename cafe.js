@@ -361,7 +361,7 @@ function drawDone() {
     <p class="say">${esc(say)}</p><p class="sub">${esc(sub)}${pk ? `<br><b>${pk}</b>` : ""}</p>
     <div class="cf-lines">${o.items.map(l => `<div class="cf-line"><span class="nm">${esc(l.name)} × ${l.qty}</span>${[l.size, ...l.opts].filter(Boolean).length ? `<span class="sp">${esc([l.size, ...l.opts].filter(Boolean).join("・"))}</span>` : ""}<div class="rt"><span class="pr">${money(l.price * l.qty)}</span></div></div>`).join("")}
     <div class="cf-sum"><span>合計</span><b>${money(o.total)}</b></div></div>
-    <button type="button" class="again" data-again>${o.kind === "pre" ? "完成" : "繼續加點"}</button>`;
+    <button type="button" class="again" data-again>${o.kind === "pre" ? "完成" : "關閉"}</button>`;
 }
 async function pollDone() {
   if (!$("cfDone").open || document.hidden) return;
