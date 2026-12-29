@@ -14,6 +14,7 @@ async function call(body) {
 }
 const showErr = (el, msg) => { el.textContent = msg || ""; el.hidden = !msg; };
 const weekOf = d => new Date(d + "T00:00:00Z").getUTCDay();
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const people = b => `大人 ${b.adults} 位${b.kids ? `、小孩 ${b.kids} 位` : ""}`;
 
 async function loadDays() {
@@ -55,13 +56,13 @@ $("cal").onclick = e => { const b = e.target.closest("[data-d]"); if (b) { date 
 form.onsubmit = async e => {
   e.preventDefault();
   const v = n => form.elements[n].value.trim(), btn = $("submit");
-  const bad = !date ? "請先選擇採果日期" : !v("name") ? "請填寫您的姓名" : !v("phone") ? "請填寫您的電話" : "";
+  const bad = !date ? "請先選擇採果日期" : !v("name") ? "請填寫您的姓名" : !v("phone") ? "請填寫您的電話" : !/^\S+@\S+\.\S+$/.test(v("email")) ? "請填寫您的電子信箱，我們會寄預約確認信給您" : "";
   showErr($("err"), bad);
-  if (bad) { (!date ? $("months").firstChild : form.elements[!v("name") ? "name" : "phone"])?.focus(); return; }
+  if (bad) { (!date ? $("months").firstChild : form.elements[!v("name") ? "name" : !v("phone") ? "phone" : "email"])?.focus(); return; }
   btn.disabled = true; btn.textContent = "預約送出中…";
   try {
-    const { booking: b } = await call({ action: "bk-create", token, date, slot: v("slot"), adults: v("adults"), kids: v("kids"), name: v("name"), phone: v("phone"), note: v("note"), website: v("website") });
-    $("done").innerHTML = `<h2>預約完成，期待與您相見！</h2><div class="bk-item"><b>${b.day}${b.slot}</b><p>${people(b)}</p><p>預約編號 ${b.no}</p><p>果園位置：356 苗栗縣後龍鎮大山里東西七路　<a href="https://www.google.com/maps/search/?api=1&amp;query=HiHi%E8%BE%B2%E5%A0%B4-%E8%97%8D%E8%8E%93%E5%9C%92" target="_blank" rel="noopener">看地圖</a></p></div><p class="sh-note">建議您截圖保存。之後想查詢或取消，在這一頁輸入電話就可以了。</p>`;
+    const { booking: b, mailed } = await call({ action: "bk-create", token, date, slot: v("slot"), adults: v("adults"), kids: v("kids"), name: v("name"), phone: v("phone"), email: v("email"), note: v("note"), website: v("website") });
+    $("done").innerHTML = `<h2>預約完成，期待與您相見！</h2><div class="bk-item"><b>${b.day}${b.slot}</b><p>${people(b)}</p><p>預約編號 ${b.no}</p><p>果園位置：356 苗栗縣後龍鎮大山里東西七路　<a href="https://www.google.com/maps/search/?api=1&amp;query=HiHi%E8%BE%B2%E5%A0%B4-%E8%97%8D%E8%8E%93%E5%9C%92" target="_blank" rel="noopener">看地圖</a></p></div><p class="sh-note">${mailed ? `確認信已經寄到您的信箱（${esc(v("email"))}），沒看到的話請看一下垃圾郵件。` : "建議您截圖保存。"}之後想查詢或取消，在這一頁輸入電話就可以了。</p>`;
     $("done").hidden = false; form.hidden = true;
     $("find").elements.phone.value = v("phone");
     $("done").scrollIntoView({ block: "center" }); $("done").focus({ preventScroll: true });
