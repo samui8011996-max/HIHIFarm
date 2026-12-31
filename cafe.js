@@ -39,8 +39,8 @@ if (STAFF) {
   try { const h = /^#s=(\w+)$/.exec(location.hash); if (h) sessionStorage.setItem("cafeStaff", h[1]); staffPass = sessionStorage.getItem("cafeStaff") || ""; } catch (e) {}
   if (location.hash) history.replaceState(null, "", location.pathname + location.search);
   document.body.classList.add("staff");
-  document.title = "幫客人點餐｜隱倉咖啡";
-  document.querySelector("main").insertAdjacentHTML("beforebegin", `<header class="cf-staff"><a href="${BACK}">← 返回後台</a><b>幫客人點餐</b></header>`);
+  document.title = "點餐／購物｜隱倉咖啡";
+  document.querySelector("main").insertAdjacentHTML("beforebegin", `<header class="cf-staff"><a href="${BACK}">← 返回後台</a><b>點餐／購物</b></header>`);
 }
 const TABLE = STAFF ? "" : (qs.get("t") || "").replace(/[^\w\-]/g, "").slice(0, 10);   // 桌上 QR 帶的桌號，帶了就鎖住
 let mode = TABLE ? "dine" : (["dine", "take", "pre"].includes(qs.get("m")) ? qs.get("m") : STAFF ? "dine" : "pre");
