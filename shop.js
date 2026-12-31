@@ -80,7 +80,7 @@ function renderCart() {
   $("cvsOpt").hidden = !cvsOk();
   if (!cvsOk() && isCvs()) { form.querySelector('[name="ship"][value="home"]').checked = true; onPay(); return; }   // 加了爆薏仁以外的商品就不能超商取貨
   document.querySelectorAll(".cartN").forEach(b => b.textContent = l.reduce((s, p) => s + p.qty, 0));
-  $("cartItems").innerHTML = l.map(p => `<div class="sh-line"><img src="img/shop/${p.img}.webp?v=10" alt=""><div class="n">${p.name}</div>${stepper(p.sku, p.qty)}<div class="p">${money(p.price * p.qty)}</div></div>`).join("")
+  $("cartItems").innerHTML = l.map(p => `<div class="sh-line"><img src="img/shop/${p.img}.webp?v=10" alt=""><div class="n">${p.name}</div><button type="button" class="sh-del" data-del="${p.sku}" aria-label="刪除 ${p.name}">刪除</button>${stepper(p.sku, p.qty)}<div class="p">${money(p.price * p.qty)}</div></div>`).join("")
     || '<p class="sh-empty">購物車還是空的，慢慢挑，喜歡的再加進來喔</p>';
   $("cartSum").innerHTML = `<div class="sh-row t"><span>商品金額</span><span>${money(goods())}</span></div>${l.length ? `<p class="sh-note">黑貓${cold() ? "冷藏" : "常溫"}宅配，每張訂單運費 ${money(homeFee())}。<br>${cvsOk() ? `7-11、全家取貨，運費 ${money(CVS_FEE)}。<br>` : ""}現場取貨免運費，結帳時可以選。</p>` : ""}${preNote()}`;
   $("goCheckout").disabled = !l.length;
@@ -145,7 +145,8 @@ document.addEventListener("click", e => {
     b.textContent = "已加入 ✓"; b.classList.add("ok");
     document.querySelectorAll(".cartN").forEach(n => n.animate([{ scale: 1.5 }, { scale: 1 }], 220));
     clearTimeout(b.t); b.t = setTimeout(() => { b.textContent = "加入購物車"; b.classList.remove("ok"); }, 500);
-  } else if ("cart" in b.dataset) $("cart").showModal();
+  } else if (b.dataset.del) setQty(b.dataset.del, 0);
+  else if ("cart" in b.dataset) $("cart").showModal();
   else if ("close" in b.dataset) b.closest("dialog").close();
 });
 document.querySelectorAll(".shop dialog").forEach(d => d.addEventListener("click", e => { if (e.target === d) d.close(); }));

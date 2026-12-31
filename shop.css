@@ -64,7 +64,9 @@
 .sh-cart-foot { padding: 16px 20px 24px; border-top: 1px solid var(--paper-2); }
 .sh-line { display: grid; grid-template-columns: 72px 1fr auto; gap: 6px 14px; align-items: center; padding: 16px 0; border-bottom: 1px solid var(--paper-2); }
 .sh-line img { width: 72px; height: 72px; object-fit: cover; border-radius: 12px; grid-row: span 2; }
-.sh-line .n { grid-column: 2 / -1; font-weight: 500; font-size: 16px; line-height: 1.5; }
+.sh-line .n { font-weight: 500; font-size: 16px; line-height: 1.5; }
+.sh-del { justify-self: end; border: 0; background: none; padding: 4px 2px; font: inherit; font-size: 14px; color: #9a94a6; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.sh-del:hover { color: #c0607e; }
 .sh-line .sh-qty { justify-self: start; }
 .sh-line .p { font-weight: 700; color: var(--deep); }
 .sh-line .sh-qty button { height: 40px; width: 40px; }
