@@ -126,7 +126,7 @@ function card(it) {
     ${n ? `<span class="cnt">${n}</span>` : ""}
     <div class="ph${ph ? "" : " none"}">${ph ? `<img src="${esc(ph)}" alt="" loading="lazy" onerror="this.parentNode.classList.add('none');this.remove()">` : ""}
       ${it.tags.length ? `<div class="cf-tags">${it.tags.map(t => `<span class="cf-tag${t === "人氣推薦" || t === "季節限定" ? " hot" : ""}">${esc(t)}</span>`).join("")}</div>` : ""}</div>
-    <div class="tx"><h3>${esc(it.name)}</h3>${it.en ? `<span class="en">${esc(it.en)}</span>` : ""}
+    <div class="tx"><h3>${esc(it.name)}</h3>${it.en ? `<span class="en">${esc(it.en)}</span>` : ""}${setHtml(it, "set")}
       <div class="row"><span class="pr">${money(it.price)}${from}</span><span class="add">${sold ? "今日售完" : "+"}</span></div></div>
   </button>`;
 }
@@ -137,6 +137,8 @@ function renderBar() {
   $("cfBarN").textContent = n;
   $("cfBarTotal").textContent = money(total());
 }
+// 組合的內容（六吋禮盒）：品項說明「六吋綜合乳酪蛋糕：A×2、B×2」冒號後面那段，一行一個
+const setHtml = (it, cls) => it?.cat === "gift" && /[：:]/.test(it.desc) ? `<span class="${cls}">${it.desc.replace(/^[^：:]*[：:]/, "").split("、").map(s => esc(s.trim())).join("<br>")}</span>` : "";
 const linePrice = l => { const it = byId(l.id); if (!it) return 0; const s = it.sizes.find(x => x.n === l.size); return s ? s.p : it.price; };
 const total = () => cart.reduce((s, l) => s + linePrice(l) * l.qty, 0);
 const saveCart = () => { try { sessionStorage.setItem(CART, JSON.stringify({ mode, lines: cart })); } catch (e) {} };
@@ -256,7 +258,7 @@ function openCart() {
 const specOf = l => [l.size, ...Object.values(l.opts || {})].filter(Boolean).join("・");
 function drawLines() {
   $("cfLines").innerHTML = cart.map((l, i) => `<div class="cf-line">
-      <span class="nm">${esc(byId(l.id)?.name)}</span>${specOf(l) ? `<span class="sp">${esc(specOf(l))}</span>` : ""}
+      <span class="nm">${esc(byId(l.id)?.name)}</span>${specOf(l) ? `<span class="sp">${esc(specOf(l))}</span>` : ""}${setHtml(byId(l.id), "sp")}
       <div class="rt"><div class="cf-step"><button type="button" data-l="${i}" data-d="-1" aria-label="少一份">−</button><output>${l.qty}</output><button type="button" data-l="${i}" data-d="1" aria-label="多一份">+</button></div>
       <span class="pr">${money(linePrice(l) * l.qty)}</span></div></div>`).join("")
     + `<div class="cf-sum"><span>合計（${MODES[mode].name}）</span><b>${money(total())}</b></div>`;
@@ -380,7 +382,7 @@ function drawDone() {
   $("cfDoneBody").innerHTML = `<p class="lb">${o.kind === "pre" ? "Pre-order No." : "Order No."}</p>
     <div class="no">${esc(o.no)}</div><span class="st">${esc(o.status)}</span>
     <p class="say">${esc(say)}</p><p class="sub">${esc(sub)}${pk ? `<br><b>${pk}</b>` : ""}</p>
-    <div class="cf-lines">${o.items.map(l => `<div class="cf-line"><span class="nm">${esc(l.name)} × ${l.qty}</span>${[l.size, ...l.opts].filter(Boolean).length ? `<span class="sp">${esc([l.size, ...l.opts].filter(Boolean).join("・"))}</span>` : ""}<div class="rt"><span class="pr">${money(l.price * l.qty)}</span></div></div>`).join("")}
+    <div class="cf-lines">${o.items.map(l => `<div class="cf-line"><span class="nm">${esc(l.name)} × ${l.qty}</span>${[l.size, ...l.opts].filter(Boolean).length ? `<span class="sp">${esc([l.size, ...l.opts].filter(Boolean).join("・"))}</span>` : ""}${setHtml(byId(l.id), "sp")}<div class="rt"><span class="pr">${money(l.price * l.qty)}</span></div></div>`).join("")}
     <div class="cf-sum"><span>合計</span><b>${money(o.total)}</b></div></div>
     ${STAFF ? `<a class="cf-back" href="${BACK}">返回後台</a>` : ""}
     <button type="button" class="again" data-again>${STAFF ? "再點一張" : o.kind === "pre" ? "完成" : "關閉"}</button>`;
