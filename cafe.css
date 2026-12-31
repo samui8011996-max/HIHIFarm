@@ -212,3 +212,13 @@
   .cf-modes small { font-size: 12px; }
   .cf-footer .copy { margin-left: 0; }
 }
+
+/* ---------- 店員幫客人點餐（?staff=1） ---------- */
+.staff .cf-hero, .staff .cf-footer { display: none; }
+.staff .cf-order { padding-top: 16px; }
+.cf-staff { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 16px; height: 60px; padding: 0 16px; background: var(--k); color: var(--w); }
+.cf-staff a { flex: none; padding: 9px 18px; border-radius: 999px; background: var(--w); color: var(--k); font-weight: 700; text-decoration: none; }
+.cf-staff b { font-size: 17px; letter-spacing: .06em; }
+.staff .cf-cats { top: 60px; }
+.staff .cf-sec { scroll-margin-top: 120px; }
+.cf-back { display: block; margin-top: 18px; padding: 13px; border-radius: 999px; background: var(--k); color: var(--w); font-weight: 700; text-align: center; text-decoration: none; }

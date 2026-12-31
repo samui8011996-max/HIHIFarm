@@ -1,6 +1,7 @@
 // 隱倉咖啡 線上點餐（2026-12-22）
 // 菜單、今日蛋糕、收單都在出貨幫手那邊（niyan_shipping/functions/cafe.js，D1 cafe_*），後台在出貨幫手「隱倉咖啡」分頁改。
 // 網址參數：?t=5 → 第 5 桌內用（桌上 QR 用）；?m=take 外帶；?m=pre 預訂取貨。都沒帶就預設預訂取貨（從網站逛進來的人多半不在店裡）。
+//          ?staff=1 → 店員幫客人點餐（從隱倉後台「幫客人點餐」進來），上面多一條可以返回後台。
 // 付款一律在櫃台，這頁不碰金流。
 
 const CAFE_API = /^(localhost|127\.)/.test(location.hostname) ? "http://127.0.0.1:8799/cafe" : "https://niyan-shipping-pages.pages.dev/cafe";
@@ -23,11 +24,23 @@ const MODES = {
 };
 
 const qs = new URLSearchParams(location.search);
-const TABLE = (qs.get("t") || "").replace(/[^\w\-]/g, "").slice(0, 10);   // 桌上 QR 帶的桌號，帶了就鎖住
-let mode = TABLE ? "dine" : (["dine", "take", "pre"].includes(qs.get("m")) ? qs.get("m") : "pre");
+const STAFF = qs.has("staff");
+const BACK = CAFE_API.replace(/\/cafe$/, "/yincang.html");
+const CART = STAFF ? "cafeCartStaff" : "cafeCart";
+// 後台帶過來的當日通行碼：店員送單不受「同一個網路 10 分鐘 8 張」限制。放在 # 後面不會送到伺服器，讀完就從網址拿掉
+let staffPass = "";
+if (STAFF) {
+  try { const h = /^#s=(\w+)$/.exec(location.hash); if (h) sessionStorage.setItem("cafeStaff", h[1]); staffPass = sessionStorage.getItem("cafeStaff") || ""; } catch (e) {}
+  if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+  document.body.classList.add("staff");
+  document.title = "幫客人點餐｜隱倉咖啡";
+  document.querySelector("main").insertAdjacentHTML("beforebegin", `<header class="cf-staff"><a href="${BACK}">← 返回後台</a><b>幫客人點餐</b></header>`);
+}
+const TABLE = STAFF ? "" : (qs.get("t") || "").replace(/[^\w\-]/g, "").slice(0, 10);   // 桌上 QR 帶的桌號，帶了就鎖住
+let mode = TABLE ? "dine" : (["dine", "take", "pre"].includes(qs.get("m")) ? qs.get("m") : STAFF ? "dine" : "pre");
 let menu = null, menuAt = 0;
 let cart = [];
-try { const c = JSON.parse(sessionStorage.getItem("cafeCart") || "null"); if (c && c.mode === mode) cart = c.lines || []; } catch (e) {}
+try { const c = JSON.parse(sessionStorage.getItem(CART) || "null"); if (c && c.mode === mode) cart = c.lines || []; } catch (e) {}
 
 async function call(body) {
   const r = await fetch(CAFE_API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) });
@@ -70,6 +83,7 @@ function render() {
   });
   if (TABLE) document.querySelector(".cf-modes").style.gridTemplateColumns = "1fr";
   $("cfModeNote").innerHTML = TABLE ? `您在 <b>第 ${esc(TABLE)} 桌</b>，點好後送出，再到櫃台結帳就可以了。`
+    : STAFF ? (mode === "pre" ? "幫客人預訂，指定日期時間到店取貨。" : "幫客人點好送出，單子會直接進後台。")
     : mode === "pre" ? "事先預訂，指定日期時間到店取貨。<b>飲品請到店內點</b>。"
     : "點好送出後，請到櫃台結帳。";
   if (!menu) return;
@@ -119,7 +133,7 @@ function renderBar() {
 }
 const linePrice = l => { const it = byId(l.id); if (!it) return 0; const s = it.sizes.find(x => x.n === l.size); return s ? s.p : it.price; };
 const total = () => cart.reduce((s, l) => s + linePrice(l) * l.qty, 0);
-const saveCart = () => { try { sessionStorage.setItem("cafeCart", JSON.stringify({ mode, lines: cart })); } catch (e) {} };
+const saveCart = () => { try { sessionStorage.setItem(CART, JSON.stringify({ mode, lines: cart })); } catch (e) {} };
 
 // 分類列：捲到哪一區就亮哪一顆
 let catObs;
@@ -211,7 +225,7 @@ function switchMode(m) {
   saveCart();
   render();
   if (before > cart.length) toast(`有 ${before - cart.length} 項在「${MODES[m].name}」不能點，已經從購物車拿掉`);
-  history.replaceState(null, "", m === "pre" ? location.pathname : `${location.pathname}?m=${m}`);
+  history.replaceState(null, "", STAFF ? `${location.pathname}?staff=1&m=${m}` : m === "pre" ? location.pathname : `${location.pathname}?m=${m}`);
 }
 
 let toastT;
@@ -227,7 +241,7 @@ function toast(msg) {
 function openCart() {
   drawLines();
   $("cfFields").innerHTML = fields();
-  $("cfPay").textContent = MODES[mode].pay;
+  $("cfPay").textContent = STAFF ? (mode === "pre" ? "取貨時收款。" : "送出後回後台收款，再按「已結帳」。") : MODES[mode].pay;
   $("cfErr").hidden = true;
   $("cfSubmit").textContent = mode === "pre" ? "送出預訂" : "送出訂單";
   if (mode === "pre") fillTimes();
@@ -280,7 +294,7 @@ function fillTimes() {
 }
 
 function fields() {
-  const saved = (() => { try { return JSON.parse(localStorage.getItem("cafeMe") || "{}"); } catch (e) { return {}; } })();
+  const saved = STAFF ? {} : (() => { try { return JSON.parse(localStorage.getItem("cafeMe") || "{}"); } catch (e) { return {}; } })();
   if (mode === "dine") return (TABLE
     ? `<div class="cf-fixed"><span>內用桌號</span><b>第 ${esc(TABLE)} 桌</b></div><input type="hidden" name="table" value="${esc(TABLE)}">`
     : `<label class="cf-field"><span>內用桌號<small>桌上立牌的號碼</small></span><input name="table" inputmode="numeric" maxlength="10" required></label>`)
@@ -301,6 +315,7 @@ $("cfForm").addEventListener("submit", async e => {
   const f = e.target, err = $("cfErr");
   const v = n => (f[n]?.value || "").trim();
   const body = { action: "create", kind: mode, note: v("note"), items: cart.map(l => ({ id: l.id, size: l.size, opts: l.opts, qty: l.qty })) };
+  if (staffPass) body.staff = staffPass;
   if (mode === "dine") Object.assign(body, { table: v("table"), people: v("people") });
   if (mode === "take") Object.assign(body, { tail: v("tail") });
   if (mode === "pre") Object.assign(body, { name: v("name"), phone: v("phone"), date: v("date"), time: v("time") });
@@ -313,8 +328,8 @@ $("cfForm").addEventListener("submit", async e => {
   btn.disabled = true; btn.textContent = "送出中…";
   try {
     const { order } = await call(body);
-    if (mode === "pre") try { localStorage.setItem("cafeMe", JSON.stringify({ name: body.name, phone: body.phone })); } catch (e) {}
-    remember(order);
+    if (mode === "pre" && !STAFF) try { localStorage.setItem("cafeMe", JSON.stringify({ name: body.name, phone: body.phone })); } catch (e) {}
+    if (!STAFF) remember(order);
     cart = []; saveCart(); f.reset();
     $("cfCart").close();
     render();
@@ -350,25 +365,27 @@ function showDone(o) {
   drawDone();
   if (!$("cfDone").open) $("cfDone").showModal();
   clearInterval(doneT);
-  if (o.kind !== "pre") doneT = setInterval(pollDone, 15000);   // 店內單看得到「製作中／已出餐」
+  if (o.kind !== "pre" && !STAFF) doneT = setInterval(pollDone, 15000);   // 店內單看得到「製作中／已出餐」
 }
 function drawDone() {
   const o = doneOrder;
-  const [say, sub] = SAY[o.status] || [o.status, ""];
+  const [say, sub] = STAFF ? ["訂單已送出", o.kind === "pre" ? "已經跟客人確認過的話，回後台按「已打電話確認」" : "請告訴客人單號，收款後回後台按「已結帳」"] : SAY[o.status] || [o.status, ""];
   const pk = o.pickup ? (() => { const d = new Date(o.pickup.slice(0, 10) + "T00:00:00Z"); return `${d.getUTCMonth() + 1}/${d.getUTCDate()}（${WEEK[d.getUTCDay()]}）${o.pickup.slice(11)} 取貨`; })() : "";
   $("cfDoneBody").innerHTML = `<p class="lb">${o.kind === "pre" ? "Pre-order No." : "Order No."}</p>
     <div class="no">${esc(o.no)}</div><span class="st">${esc(o.status)}</span>
     <p class="say">${esc(say)}</p><p class="sub">${esc(sub)}${pk ? `<br><b>${pk}</b>` : ""}</p>
     <div class="cf-lines">${o.items.map(l => `<div class="cf-line"><span class="nm">${esc(l.name)} × ${l.qty}</span>${[l.size, ...l.opts].filter(Boolean).length ? `<span class="sp">${esc([l.size, ...l.opts].filter(Boolean).join("・"))}</span>` : ""}<div class="rt"><span class="pr">${money(l.price * l.qty)}</span></div></div>`).join("")}
     <div class="cf-sum"><span>合計</span><b>${money(o.total)}</b></div></div>
-    <button type="button" class="again" data-again>${o.kind === "pre" ? "完成" : "關閉"}</button>`;
+    ${STAFF ? `<a class="cf-back" href="${BACK}">返回後台</a>` : ""}
+    <button type="button" class="again" data-again>${STAFF ? "再點一張" : o.kind === "pre" ? "完成" : "關閉"}</button>`;
 }
 async function pollDone() {
   if (!$("cfDone").open || document.hidden) return;
   try {
     const { orders } = await call({ action: "mine", orders: [{ id: doneOrder.id, no: doneOrder.no }] });
-    const s = orders[0]?.status;
-    if (s && s !== doneOrder.status) { doneOrder.status = s; remember(doneOrder); drawDone(); }
+    const now = orders[0], s = now?.status;
+    // 店員可能幫忙改過品項（刪掉不要的），內容和金額一起更新
+    if (s && (s !== doneOrder.status || now.total !== doneOrder.total || JSON.stringify(now.items) !== JSON.stringify(doneOrder.items))) { Object.assign(doneOrder, now); remember(doneOrder); drawDone(); }
     if (["已出餐", "已取消"].includes(s)) clearInterval(doneT);
   } catch (e) {}
 }
@@ -377,6 +394,7 @@ $("cfDone").addEventListener("cancel", () => { clearInterval(doneT); showRecent(
 
 // 3 小時內點過、還沒結束的店內單，在上面留一條可以點回去看
 function showRecent() {
+  if (STAFF) return;
   const cut = Date.now() - 3 * 3600000;
   const o = mineList().find(x => x.kind !== "pre" && Date.parse(x.at.replace(" ", "T") + "+08:00") > cut && !["已出餐", "已取消"].includes(x.status));
   let el = document.querySelector(".cf-recent");
