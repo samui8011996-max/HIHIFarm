@@ -13,9 +13,15 @@ const WEEK = "日一二三四五六";
 const SUPPLY = ["cake", "pizza", "drink"];   // 店內供應由後台切 有／沒有／售完
 const CATS = [
   { id: "cake", name: { shop: "今日蛋糕", pre: "蛋糕" }, en: "Cakes" },
+  { id: "whole", name: { shop: "六吋蛋糕", pre: "六吋蛋糕" }, en: "Whole Cakes" },
   { id: "gift", name: { shop: "禮盒", pre: "禮盒" }, en: "Gift Box" },
   { id: "pizza", name: { shop: "披薩", pre: "披薩" }, en: "Pizza" },
   { id: "drink", name: { shop: "飲品", pre: "飲品" }, en: "Drinks" },
+  { id: "snack", name: { shop: "伴手禮", pre: "伴手禮" }, en: "Souvenirs" },
+  { id: "farm", name: { shop: "農產", pre: "農產" }, en: "Farm Produce" },
+  { id: "care", name: { shop: "洗沐用品", pre: "洗沐用品" }, en: "Body Care" },
+  { id: "craft", name: { shop: "公仔小物", pre: "公仔小物" }, en: "Crafts" },
+  { id: "etc", name: { shop: "加購", pre: "加購" }, en: "Extras" },
 ];
 const MODES = {
   dine: { name: "內用", pay: "送出後請到櫃台告知單號並結帳，結帳後開始為您製作。" },
@@ -62,7 +68,7 @@ const soldOut = it => shopMode() && SUPPLY.includes(it.cat) && menu.today.sold.i
 
 async function loadMenu() {
   try {
-    menu = await call({ action: "menu" });
+    menu = await call({ action: "menu", ...(staffPass && { staff: staffPass }) });   // 店員模式多看得到「只給店員」的架上商品
     menuAt = Date.now();
     // 菜單變了（下架、今天賣完）就把購物車裡點不到的拿掉
     const before = cart.length;
@@ -118,7 +124,7 @@ function card(it) {
   const from = it.sizes.length > 1 ? " 起" : "";
   return `<button type="button" class="cf-card${sold ? " sold" : ""}" data-item="${it.id}" data-cat="${it.cat}" ${sold ? 'aria-disabled="true"' : ""}>
     ${n ? `<span class="cnt">${n}</span>` : ""}
-    <div class="ph${ph ? "" : " none"}">${ph ? `<img src="${esc(ph)}" alt="" loading="lazy">` : `<span>Yin Cang</span>`}
+    <div class="ph${ph ? "" : " none"}">${ph ? `<img src="${esc(ph)}" alt="" loading="lazy" onerror="this.parentNode.classList.add('none');this.remove()">` : ""}
       ${it.tags.length ? `<div class="cf-tags">${it.tags.map(t => `<span class="cf-tag${t === "人氣推薦" || t === "季節限定" ? " hot" : ""}">${esc(t)}</span>`).join("")}</div>` : ""}</div>
     <div class="tx"><h3>${esc(it.name)}</h3>${it.en ? `<span class="en">${esc(it.en)}</span>` : ""}
       <div class="row"><span class="pr">${money(it.price)}${from}</span><span class="add">${sold ? "今日售完" : "+"}</span></div></div>
@@ -171,7 +177,7 @@ function drawPick() {
   const unit = it.sizes.find(s => s.n === size)?.p ?? it.price;
   const ready = it.opts.every(o => o.c.includes(opts[o.n]));
   $("cfPickBody").innerHTML = `<div class="cf-pick">
-    ${ph ? `<div class="cf-pick-ph${it.cat === "drink" ? " drink" : ""}"><img src="${esc(ph)}" alt=""></div>` : ""}
+    ${ph ? `<div class="cf-pick-ph${it.cat === "drink" ? " drink" : ""}"><img src="${esc(ph)}" alt="" onerror="this.parentNode.remove()"></div>` : ""}
     <h2 id="cfPickName">${esc(it.name)}</h2>${it.en ? `<div class="en">${esc(it.en)}</div>` : ""}
     ${it.desc ? `<p class="desc">${esc(it.desc)}</p>` : ""}
     ${it.sizes.length ? `<fieldset class="cf-opt"><legend>規格</legend><div class="cf-chips">${it.sizes.map(s =>
@@ -241,7 +247,7 @@ function toast(msg) {
 function openCart() {
   drawLines();
   $("cfFields").innerHTML = fields();
-  $("cfPay").textContent = STAFF ? (mode === "pre" ? "取貨時收款。" : "送出後回後台收款，再按「已結帳」。") : MODES[mode].pay;
+  $("cfPay").textContent = STAFF ? (mode === "pre" ? "取貨時收款。" : "送出後回後台，按「收現金」或「收全支付」。") : MODES[mode].pay;
   $("cfErr").hidden = true;
   $("cfSubmit").textContent = mode === "pre" ? "送出預訂" : "送出訂單";
   if (mode === "pre") fillTimes();
@@ -369,7 +375,7 @@ function showDone(o) {
 }
 function drawDone() {
   const o = doneOrder;
-  const [say, sub] = STAFF ? ["訂單已送出", o.kind === "pre" ? "已經跟客人確認過的話，回後台按「已打電話確認」" : "請告訴客人單號，收款後回後台按「已結帳」"] : SAY[o.status] || [o.status, ""];
+  const [say, sub] = STAFF ? ["訂單已送出", o.kind === "pre" ? "已經跟客人確認過的話，回後台按「已打電話確認」" : "請告訴客人單號，收款後回後台按「收現金」或「收全支付」"] : SAY[o.status] || [o.status, ""];
   const pk = o.pickup ? (() => { const d = new Date(o.pickup.slice(0, 10) + "T00:00:00Z"); return `${d.getUTCMonth() + 1}/${d.getUTCDate()}（${WEEK[d.getUTCDay()]}）${o.pickup.slice(11)} 取貨`; })() : "";
   $("cfDoneBody").innerHTML = `<p class="lb">${o.kind === "pre" ? "Pre-order No." : "Order No."}</p>
     <div class="no">${esc(o.no)}</div><span class="st">${esc(o.status)}</span>
